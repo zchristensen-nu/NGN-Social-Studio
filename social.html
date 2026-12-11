@@ -379,8 +379,7 @@ body[data-view="gallery"] .top-actions .btn { display: none; }
         <button type="button" data-v="photo">Full photo</button><button type="button" data-v="blur">Blurred backdrop</button>
       </div>
       <div id="blurControls" hidden>
-        <div class="prop"><label for="insetH">Photo height</label><input type="range" id="insetH" min="30" max="90" value="55"><output class="val" for="insetH"></output></div>
-        <p class="note">The photo pins to the edge opposite the headline. The headline centers in the blurred band.</p>
+        <p class="note">The whole photo, uncropped, centered in the space the logo and headline leave free. A blurred copy fills the frame behind it.</p>
       </div>
     </section>
 
@@ -581,23 +580,18 @@ function textBox() {
   const bottom = H - M - (overlapX && state.logo[0] === 'b' ? LOGO + LOGO_GAP : 0);
   let y = p.v === 'top' ? top : p.v === 'bottom' ? bottom - h : (H - h) / 2;
   let lo = top, hi = bottom;
-  const b = band();
-  if (b) {
-    // Blurred backdrop: center the headline in the blurred band, keeping clear of the photo edge.
-    lo = Math.max(top, b.y0 + (b.y0 ? LOGO_GAP : 0));
-    hi = Math.min(bottom, b.y1 - (b.y1 < H ? LOGO_GAP : 0));
-    y = (b.y0 + b.y1) / 2 - h / 2;
-    y = h <= hi - lo ? clampRange(y, lo, hi - h) : y;
-  }
   const boxX = p.h === 'left' ? M : p.h === 'right' ? W - M - maxW : (W - maxW) / 2;
   return { x, y, w, h, hh, lh, size, block, para, maxW, boxX, fits: y >= lo - 0.5 && y + h <= hi + 0.5 };
 }
 
-// In blurred-backdrop mode the sharp photo pins to the edge opposite the headline; the rest is the blurred band.
-function band() {
-  if (state.bg !== 'blur' || !photo) return null;
-  const ph = H * +$('insetH').value / 100;
-  return state.preset.v === 'top' ? { y0: 0, y1: H - ph, photoY: H - ph, ph } : { y0: ph, y1: H, photoY: 0, ph };
+// Blurred backdrop: the whole photo, uncropped, inside the margins and centered in the space the logo and headline leave free.
+const INSET_GAP = 48; // clear space between the photo and the headline
+function insetRect(tb) {
+  const [pw, ph] = mediaSize(photo), v = state.preset.v;
+  let top = M + (state.logo[0] === 't' ? LOGO + LOGO_GAP : 0), bottom = H - M - (state.logo[0] === 'b' ? LOGO + LOGO_GAP : 0);
+  if (v === 'top') top = Math.max(top, tb.y + tb.h + INSET_GAP); else if (v === 'bottom') bottom = Math.min(bottom, tb.y - INSET_GAP);
+  const s = Math.min((W - 2 * M) / pw, Math.max(bottom - top, 200) / ph), w = pw * s, h = ph * s; // ponytail: a headline that fills the frame leaves a 200px strip, not nothing
+  return { x: (W - w) / 2, y: (top + bottom - h) / 2, w, h };
 }
 
 // drawing
@@ -730,15 +724,14 @@ function draw() {
     geo = photoGeo(0, 0, W, H);
     drawPhoto(geo);
   } else {
-    const b = band();
+    geo = photoGeo(0, 0, W, H); // focus and zoom move the blurred copy; the sharp photo is never cropped
     drawBlurredBackdrop();
-    ctx.fillStyle = state.color === '#000' ? 'rgba(255,255,255,.25)' : 'rgba(0,0,0,.25)';
-    ctx.fillRect(0, b.y0, W, b.y1 - b.y0);
-    geo = photoGeo(0, b.photoY, W, b.ph);
-    drawPhoto(geo);
+    ctx.fillStyle = state.color === '#000' ? 'rgba(255,255,255,.3)' : 'rgba(0,0,0,.3)';
+    ctx.fillRect(0, 0, W, H);
   }
 
   drawGradient();
+  if (photo && state.bg === 'blur') { const r = insetRect(tb); ctx.drawImage(photo, r.x, r.y, r.w, r.h); } // over the gradient, so the photo stays clean
 
   // Headline (the on-canvas editor draws it while it's being edited)
   regions = [{ editor: titleEl, x: tb.x, y: tb.y, w: tb.w, h: tb.hh, size: SIZE, lh: tb.lh, family: FAMILY, color: state.color, align: state.align,
@@ -1250,7 +1243,7 @@ const files = [];
 let file = null, boards = [], active = 0;
 const snapshot = () => ({
   kind, quote: tqQuote.innerHTML, attr: tqAttr.innerHTML, photo, focus: { ...focus }, zoom: $('zoom').value, title: titleEl.innerHTML, para: paraEl.innerHTML, state: { ...state },
-  g0: { ...g0 }, g1: { ...g1 }, gDark: $('gDark').value, insetH: $('insetH').value,
+  g0: { ...g0 }, g1: { ...g1 }, gDark: $('gDark').value,
 });
 function makeBoard(post) {
   const el = document.createElement('div');
@@ -1302,7 +1295,7 @@ function select(i, save = true) {
   kind = b.kind || 'social'; document.body.dataset.kind = kind;
   tqQuote.innerHTML = b.quote || ''; tqAttr.innerHTML = b.attr || '';
   photo = b.photo; focus = { ...b.focus }; $('zoom').value = b.zoom; titleEl.innerHTML = b.title; paraEl.innerHTML = b.para || '';
-  Object.assign(state, b.state); g0 = { ...b.g0 }; g1 = { ...b.g1 }; $('gDark').value = b.gDark; $('insetH').value = b.insetH;
+  Object.assign(state, b.state); g0 = { ...b.g0 }; g1 = { ...b.g1 }; $('gDark').value = b.gDark;
   for (const x of boards) x.el.classList.toggle('selected', x === b);
   canvas.parentNode.append($('gradUi'));
   $('downloadAll').hidden = boards.length < 2;
@@ -1530,7 +1523,7 @@ const EDITOR_TOUR = [
   { target: '#place', side: 'left', title: 'Place the headline', body: 'Click where the headline goes, then pick full width or narrow. The headline and logo always stay 80px from the edges, so posts line up on the grid.' },
   { target: '#title', side: 'left', title: 'The headline', body: 'Lines balance automatically so no word sits alone. Select words and click B or I to style them.' },
   { target: '#corners', side: 'left', title: 'Lock the logo', body: 'Pick the corner. If the headline shares it, the headline moves out of the way.' },
-  { target: '#bgMode', side: 'left', title: 'Background', body: 'Blurred backdrop pins the photo to one edge and blurs the band behind the headline.' },
+  { target: '#bgMode', side: 'left', title: 'Background', body: 'Blurred backdrop shows the whole photo, uncropped, over a blurred copy of itself.' },
   { target: '#gOn', side: 'left', title: 'Gradient', body: 'Hover the post to see two handles. Drag them to change the gradient’s direction and length.' },
   { target: '#addBoard', side: 'left', title: 'More posts', body: 'Add a social post or a text quote. Text quote pulls the direct quotes from the selected story and builds a card for each. Hover a post’s name and click × to delete it.' },
   { target: '#download', side: 'bottom', title: 'Export', body: 'Export PNG saves the selected post. With several posts, Export all saves every one. Click ? in the corner to see this tour again.' },
