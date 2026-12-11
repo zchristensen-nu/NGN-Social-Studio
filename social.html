@@ -97,7 +97,7 @@ body:not([data-kind="social"]) .kind-social:not(.kind-cover), body:not([data-kin
 .place button[aria-pressed="true"] { color: var(--sel); }
 .layout-side { display: grid; gap: 8px; flex: 1; min-width: 0; }
 .layout-side .seg button { padding: 0 4px; }
-.add-wrap { position: relative; flex: none; align-self: stretch; margin-top: 24px; display: flex; }
+.add-wrap { position: relative; flex: none; align-self: stretch; margin-top: 24px; display: flex; order: 9999; } /* the slides carry an order (see queueMirror), so New post needs one to stay last */
 .add-wrap .add-board { margin-top: 0; }
 .add-board[aria-expanded="true"] { border-color: var(--sel); color: var(--sel-text); background: var(--sel-soft); }
 .menu {
@@ -325,7 +325,7 @@ body[data-view="gallery"] .top-actions .btn { display: none; }
       <div class="seg" id="coverStyle"><button type="button" data-v="center">Grid</button><button type="button" data-v="mosaic">Mosaic</button><button type="button" data-v="dissolve">Dissolve</button><button type="button" data-v="photo">Photo</button><button type="button" data-v="field">Field</button></div>
       <p class="note">Mosaic and Grid are built from the carousel’s photos. The other three are the earlier 2026 at Northeastern covers.</p>
       <div id="picksRow"><div class="picks" id="coverPicks" role="group" aria-label="Cover photos"></div>
-        <p class="note">Numbered photos are on the cover, in that order. To swap one, click it to free its place, then click the photo to put there.</p></div>
+        <p class="note">Numbered photos are on the cover, in that order. To swap one, click it to free its place, then click the photo to put there. Drag a photo on the cover to move it inside its frame.</p></div>
       <div class="prop wide" id="groundRow"><span id="groundLbl">Color</span><div class="seg" id="ground" role="group" aria-labelledby="groundLbl"><button type="button" data-v="dark">Black</button><button type="button" data-v="light">White</button></div></div>
       <div class="prop wide" id="lockupRow"><span id="lockupLbl">Title</span><div class="seg" id="lockup" role="group" aria-labelledby="lockupLbl"><button type="button" data-v="stack">Stack</button><button type="button" data-v="spine">Spine</button></div></div>
     </section>
@@ -697,10 +697,11 @@ function draw() {
     const heading = titleEl.textContent.trim() || 'Heading', style = state.cover;
     const grid = style === 'mosaic' || style === 'center';
     $('groundRow').style.display = $('picksRow').style.display = grid ? '' : 'none'; $('lockupRow').style.display = grid ? 'none' : '';
-    geo = null;
+    geo = null; tiles = [];
     // Mosaic and Grid are built from the carousel's own slides: the first photos to begin with, then whichever the picker has numbered.
     if (grid) { const slots = coverPicks(style === 'center' ? 4 : 6);
-      R26.covers[style](ctx, { heading, light: state.ground === 'light', seed: recapSeed(boards[active].story), photos: slots.map((b) => b && b.photo) }); }
+      R26.covers[style](ctx, { heading, light: state.ground === 'light', seed: recapSeed(boards[active].story), photos: slots.map((b) => b && ((g, x, y, w, h) => drawTile(g, b, x, y, w, h))) });
+      if (dragTile) geo = tiles.find((t) => t.b === dragTile)?.geo || null; } // the photo being dragged borrows the pan code below
     else R26.covers[style](ctx, { heading, title: state.lockup, para: state.para === 'on' ? paraEl.textContent.trim() : '', ...(style === 'dissolve' ? { seed: recapSeed(boards[active].story) } : {}),
       photo: photo && style !== 'field' ? (g, x, y, w, h) => { geo = photoGeo(x, y, w, h); drawPhoto(geo); } : null });
     regions = [];
@@ -935,10 +936,10 @@ async function fetchStory(link) {
   const slug = url.pathname.split('/').filter(Boolean).pop();
   if (!slug) throw new Error('not a story link');
   for (const type of ['newspost', 'posts']) {
-    const res = await fetch(`${url.origin}/wp-json/wp/v2/${type}?slug=${encodeURIComponent(slug)}&${STORY_FIELDS}`);
+    const res = await fetch(`${url.origin}/wp-json/wp/v2/${type}?slug=${encodeURIComponent(slug)}&${STORY_FIELDS},excerpt`);
     if (!res.ok) continue;
     const [item] = await res.json();
-    if (item) return storyFromApi(item);
+    if (item) return { ...storyFromApi(item), blurb: blurbFrom(item.excerpt?.rendered || '') };
   }
   throw new Error('no published story found');
 }
@@ -1344,9 +1345,26 @@ $('addMenu').addEventListener('click', async (e) => {
   toggleMenu(false);
   if (item.dataset.kind === 'end') newBoards([{ ...DEFAULT_POST, kind: 'end', story: file.story }]);
   else if (item.dataset.kind === 'social') {
-    newBoards([{ ...DEFAULT_POST, kind: 'social', title: 'Write a headline' }]);
+    if (file.story?.startsWith('2026-')) await newStoryPost();
+    else newBoards([{ ...DEFAULT_POST, kind: 'social', title: 'Write a headline' }]);
   } else await newQuotes();
 });
+// A new slide in a 2026 carousel comes filled in from a story: its headline, featured image and blurb, laid out to the photo.
+// ponytail: window.prompt for the link; give it a field in the panel if the team wants to paste several at once.
+async function newStoryPost() {
+  const blank = { ...DEFAULT_POST, kind: 'social', title: 'Write a headline' };
+  const link = prompt('Paste the story link to build this slide from. Leave it empty for a blank post.');
+  if (link === null) return;
+  if (!link.trim()) { newBoards([blank]); return; }
+  say('Loading the story…');
+  try {
+    const st = await fetchStory(link.trim()), img = st.src ? await loadImage(st.src, true).catch(() => null) : null;
+    const title = escapeHtml(st.title), para = escapeHtml(st.blurb);
+    const auto = img ? await AutoLayout.analyze(img).then((an) => autoPost(chooseLayout(an, img, title, para)), () => ({})) : {};
+    newBoards([{ ...blank, photo: img, title, para, slug: st.slug, ...auto, state: { ...(auto.state || DEFAULT_POST.state), para: para ? 'on' : 'off' } }]);
+    say(img ? 'Added the story.' : 'Added the story. Its photo didn’t load, so add one.');
+  } catch (err) { say(`Couldn’t add that story: ${err.message}.`); }
+}
 function newBoards(posts) {
   Object.assign(boards[active], snapshot());
   const first = boards.length;
@@ -1399,13 +1417,15 @@ stage.addEventListener('pointerdown', (e) => {
   if (i !== active) { select(i); return; }
   if (e.target !== canvas) return;
   const p = cardPoint(e);
-  if (!inPhoto(p) || CanvasEdit.hit(p)) return;
+  const t = !geo && !CanvasEdit.hit(p) && tileAt(p);
+  if (t) { dragTile = t.b; focusKeep = focus; focus = { ...t.f }; geo = t.geo; }
+  else if (!inPhoto(p) || CanvasEdit.hit(p)) return;
   dragFrom = p; moved = false;
   canvas.setPointerCapture(e.pointerId);
 });
 stage.addEventListener('pointermove', (e) => {
   if (!dragFrom) {
-    if (e.target === canvas && !e.buttons) canvas.style.cursor = inPhoto(cardPoint(e)) ? 'grab' : '';
+    if (e.target === canvas && !e.buttons) canvas.style.cursor = inPhoto(cardPoint(e)) || tileAt(cardPoint(e)) ? 'grab' : '';
     return;
   }
   canvas.style.cursor = 'grabbing';
@@ -1414,15 +1434,17 @@ stage.addEventListener('pointermove', (e) => {
   moved = true;
   focus = { x: clampRange(focus.x - (p.x - dragFrom.x) / geo.dw, 0, 1), y: clampRange(focus.y - (p.y - dragFrom.y) / geo.dh, 0, 1) };
   dragFrom = p;
-  draw();
+  keepTile(); draw();
   focus = { x: (geo.rx + geo.rw / 2 - geo.dx) / geo.dw, y: (geo.ry + geo.rh / 2 - geo.dy) / geo.dh }; // drop overshoot past the edge
+  keepTile();
 });
 stage.addEventListener('pointerup', (e) => {
   if (dragFrom && !moved) {
     const p = cardPoint(e);
     focus = { x: (p.x - geo.dx) / geo.dw, y: (p.y - geo.dy) / geo.dh };
-    draw();
+    keepTile(); draw();
   }
+  if (dragTile) { dragTile = null; focus = focusKeep; geo = null; } // back to the cover's own focus
   dragFrom = null;
 });
 
@@ -1729,6 +1751,18 @@ function renderRecap() {
 // The cover's photos. The cover board keeps `picks`: up to six slides (or null for a freed place), in cover order.
 // ponytail: picks live on the board, outside undo; add them to snapshot() if undoing a swap matters.
 const PICK_MAX = 6;
+// Each cover photo can be panned inside its frame: drag it, or click the point to center. The cover board keeps `tileFocus`,
+// slide -> the point of its photo at the frame's center (the same meaning as a post's focus). Like picks, outside undo.
+let tiles = [], dragTile = null, focusKeep = null;
+function drawTile(g, b, x, y, w, h) {
+  const im = b.photo, s = Math.max(w / im.naturalWidth, h / im.naturalHeight), dw = im.naturalWidth * s, dh = im.naturalHeight * s;
+  const f = boards[active].tileFocus?.get(b) || { x: .5, y: (.3 * (dh - h) + h / 2) / dh }; // unset: centered, a little above the middle
+  const dx = clampRange(x + w / 2 - f.x * dw, x + w - dw, x), dy = clampRange(y + h / 2 - f.y * dh, y + h - dh, y);
+  g.drawImage(im, dx, dy, dw, dh);
+  tiles.push({ b, f, geo: { rx: x, ry: y, rw: w, rh: h, dx, dy, dw, dh } });
+}
+const tileAt = (p) => (kind === 'cover' ? tiles.find(({ geo: t }) => p.x >= t.rx && p.x <= t.rx + t.rw && p.y >= t.ry && p.y <= t.ry + t.rh) : null);
+const keepTile = () => { if (dragTile) (boards[active].tileFocus ||= new Map()).set(dragTile, { ...focus }); };
 function coverPicks(n) {
   const cover = boards[active], all = boards.filter((b) => b.kind === 'social' && b.photo && !isVideo(b.photo));
   cover.picks = (cover.picks || all.slice(0, PICK_MAX)).map((b) => (all.includes(b) ? b : null)); // a deleted slide frees its place
@@ -1775,7 +1809,6 @@ async function openRecap(cat, slide, el) {
         posts.push({ ...DEFAULT_POST, kind: 'social', photo: img, title, para, slug: s.slug, ...auto,
           state: { ...(auto.state || DEFAULT_POST.state), para: para ? 'on' : 'off' } });
       }
-      posts.push({ ...DEFAULT_POST, kind: 'end', story: id });
       f = makeFile(`2026 · ${cat.name}`, id, posts);
     } finally { el.classList.remove('opening'); document.body.classList.remove('opening'); }
   }
