@@ -9,7 +9,7 @@
 <link rel="stylesheet" href="https://use.typekit.net/kab0ulp.css"><!-- the site's Adobe Fonts kit: Kepler for everyone -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;1,400;1,700&family=Newsreader:ital,opsz,wght@0,72,400;0,72,700;1,72,400;1,72,700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;1,400;1,700&family=Lato:ital,wght@0,400;0,700;1,400;1,700&family=Newsreader:ital,opsz,wght@0,72,400;0,72,700;1,72,400;1,72,700&display=swap">
 <link rel="stylesheet" href="studio.css">
 <style>
 /* Kepler Std (Adobe) is used when installed; local() pins the Subhead cut (the social template's), since the family has 100+ widths and optical sizes. */
@@ -31,6 +31,21 @@
 /* Post kinds: the panels show only the controls the selected artboard uses */
 body[data-view="review"] main.workspace, body[data-view="review"] .gallery, body:not([data-view="review"]) .review { display: none !important; }
 .review { min-height: 0; overflow-y: auto; padding: 32px 40px 72px; }
+/* 2026 Review (social.html?2026): seven carousels, each a strip of its cover and five stories with their numbers underneath */
+body[data-view="recap"] main.workspace, body[data-view="recap"] .gallery, body:not([data-view="recap"]) .recap { display: none !important; }
+body[data-view="recap"] .top-actions .btn { display: none; }
+.recap { min-height: 0; overflow-y: auto; padding: 32px 40px 72px; }
+.recap-head, .recap-cat { max-width: 1400px; margin: 0 auto 40px; }
+.recap-head h1 { margin: 0; font-size: 20px; font-weight: 600; letter-spacing: -0.01em; }
+.recap-head p, .recap-cat-head p { margin: 4px 0 0; color: var(--text-2); }
+.recap-cat-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; margin-bottom: 16px; }
+.recap-cat-head h2 { margin: 0; font-size: 16px; font-weight: 600; letter-spacing: -0.01em; }
+.recap-strip { display: grid; grid-auto-flow: column; grid-auto-columns: 200px; gap: 24px; overflow-x: auto; padding: 4px 4px 16px; margin: 0 -4px; scroll-snap-type: x proximity; scrollbar-width: thin; scrollbar-color: var(--field-hover) transparent; }
+.recap-strip .tile { scroll-snap-align: start; align-content: start; }
+.recap-cover .tile-art::after { content: none; }
+.recap-cover canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.tile-stats { color: var(--text-2); font-size: 11px; font-variant-numeric: tabular-nums; }
+@media (max-width: 700px) { .recap { padding: 20px 16px 56px; } .recap-strip { grid-auto-columns: 156px; gap: 16px; } }
 .review-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; flex-wrap: wrap; max-width: 1400px; margin: 0 auto 8px; }
 .review-head h1 { margin: 0; font-size: 20px; font-weight: 600; }
 .review-head p { margin: 4px 0 0; color: var(--text-2); }
@@ -58,7 +73,7 @@ body[data-view="review"] main.workspace, body[data-view="review"] .gallery, body
 .ractions .btn[aria-pressed="true"][data-v="miss"] { background: var(--sel); color: #fff; }
 .ractions .open { margin-left: auto; }
 @media (max-width: 960px) { .review { padding: 20px 16px 48px; } .review-grid { grid-template-columns: 1fr; } }
-body:not([data-kind="social"]) .kind-social, body:not([data-kind="quote"]) .kind-quote, body:not([data-kind="end"]) .kind-end, body[data-kind="social"] .kind-fixed { display: none; }
+body:not([data-kind="social"]) .kind-social:not(.kind-cover), body:not([data-kind="cover"]) .kind-cover:not(.kind-social), body:not([data-kind="social"]):not([data-kind="cover"]) .kind-social.kind-cover, body:not([data-kind="quote"]) .kind-quote, body:not([data-kind="end"]) .kind-end, body[data-kind="social"] .kind-fixed { display: none; }
 /* Layout: Figma's alignment grid. Each cell is where the headline sits; the picked cell (and the hovered one) shows
    three text lines aligned to its column, the others a dot. */
 .layout-row { display: flex; gap: 12px; align-items: flex-start; }
@@ -200,7 +215,7 @@ body[data-view="gallery"] .top-actions .btn { display: none; }
 <body>
 <header class="topbar">
   <div class="brand"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="32" fill="#000"/><path d="M0,73.07V1.06H12.99L52.81,50.48V1.06h14.32V73.07h-13.2L14.32,24.18v48.89H0Z" fill="#fff" transform="translate(15.3 15.18) scale(0.21955) translate(0 -1.06)"/><path d="M240.67 1.01L240.67 8.21L264.23 8.21L243.23 29.21L248.32 34.31L269.5 13.12L269.5 37.04L276.7 37.04L276.7 1.01Z" fill="#cf2b28" transform="translate(32.49 15.18) scale(0.43880) translate(-240.67 -1.01)"/><path d="M78.46,37.06C78.46,16.01,94.36,0,115.41,0c12.46,0,23.97,5.94,31.55,16.91l-11.29,8.06c-5.62-8.48-12.94-11.72-20.26-11.72-13.1,0-22.27,9.86-22.27,23.81s9.54,23.81,22.64,23.81c11.98,0,18.72-7.05,20.36-14.69h-21.79v-12.35h36.27c.21,1.86,.26,3.98,.26,5.78,0,18.51-13.04,34.52-35.1,34.52s-37.33-16.01-37.33-37.06Z" fill="#fff" transform="translate(14.3 32.78) scale(0.22393) translate(-78.46 0)"/><path d="M162.22,73.07V1.06h12.99l39.82,49.42V1.06h14.32V73.07h-13.2l-39.61-48.89v48.89h-14.32Z" fill="#fff" transform="translate(33.57 33.34) scale(0.21955) translate(-162.22 -1.06)"/></svg><span>Studio</span><span class="crumbs" id="crumbs"><span aria-hidden="true">/</span><button type="button" id="crumbHome">Latest stories</button><span class="crumb-sep" aria-hidden="true">/</span><span class="here" id="crumbHere"></span></span></div>
-  <nav class="tabs" aria-label="Tools"><a href="./"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M16 3a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2 1 1 0 0 1 1 1v1a2 2 0 0 1-2 2 1 1 0 0 0-1 1v2a1 1 0 0 0 1 1 6 6 0 0 0 6-6V5a2 2 0 0 0-2-2z"/><path d="M5 3a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2 1 1 0 0 1 1 1v1a2 2 0 0 1-2 2 1 1 0 0 0-1 1v2a1 1 0 0 0 1 1 6 6 0 0 0 6-6V5a2 2 0 0 0-2-2z"/></svg>Quote card</a><a href="social.html" aria-current="page"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="2" width="14" height="20" rx="2"/><path d="M8 17h8M8 14h5"/></svg>Social post</a></nav>
+  <nav class="tabs" aria-label="Tools"><a href="./"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M16 3a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2 1 1 0 0 1 1 1v1a2 2 0 0 1-2 2 1 1 0 0 0-1 1v2a1 1 0 0 0 1 1 6 6 0 0 0 6-6V5a2 2 0 0 0-2-2z"/><path d="M5 3a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2 1 1 0 0 1 1 1v1a2 2 0 0 1-2 2 1 1 0 0 0-1 1v2a1 1 0 0 0 1 1 6 6 0 0 0 6-6V5a2 2 0 0 0-2-2z"/></svg>Quote card</a><a href="social.html" aria-current="page"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="2" width="14" height="20" rx="2"/><path d="M8 17h8M8 14h5"/></svg>Social post</a><a href="social.html?2026" id="recapTab"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg>2026 Review</a></nav>
   <div class="top-actions">
     <button type="button" class="btn outline" id="copy"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>Copy</button>
     <button type="button" class="btn outline" id="downloadAll" hidden><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5M12 15V3"/></svg><span>Export all</span></button>
@@ -231,6 +246,11 @@ body[data-view="gallery"] .top-actions .btn { display: none; }
   </div>
   <p class="note review-key">Left: the house default (Bottom, photo centered). Right: auto layout. Mark each auto result Good or Miss; your marks stay in this browser. Overlay: <b class="k-subj">subject</b> <b class="k-face">faces</b> <b class="k-text">headline</b> <b class="k-focal">focal point and gaze</b>, with the rule-of-thirds grid.</p>
   <div class="review-grid" id="reviewGrid"></div>
+</section>
+
+<section class="recap" id="recap" aria-label="2026 Review">
+  <div class="recap-head"><h1>2026 at Northeastern</h1><p id="recapStatus">Loading the seven carousels…</p></div>
+  <div id="recapCats"></div>
 </section>
 
 <main class="workspace">
@@ -293,7 +313,15 @@ body[data-view="gallery"] .top-actions .btn { display: none; }
       </div>
     </section>
 
-    <section class="sec kind-social">
+    <section class="sec kind-cover">
+      <div class="sec-head"><h2>Cover</h2></div>
+      <div class="seg" id="coverStyle"><button type="button" data-v="mosaic">Mosaic</button><button type="button" data-v="center">Grid</button><button type="button" data-v="dissolve">Dissolve</button><button type="button" data-v="photo">Photo</button><button type="button" data-v="field">Field</button></div>
+      <p class="note">Mosaic and Grid show the carousel’s first photos (up to six and four) in slide order; reorder the slides to change them. The other three are the earlier 2026 at Northeastern covers.</p>
+      <div class="prop wide" id="groundRow"><span id="groundLbl">Color</span><div class="seg" id="ground" role="group" aria-labelledby="groundLbl"><button type="button" data-v="dark">Black</button><button type="button" data-v="light">White</button></div></div>
+      <div class="prop wide" id="lockupRow"><span id="lockupLbl">Title</span><div class="seg" id="lockup" role="group" aria-labelledby="lockupLbl"><button type="button" data-v="stack">Stack</button><button type="button" data-v="spine">Spine</button></div></div>
+    </section>
+
+    <section class="sec kind-social kind-cover">
       <div class="sec-head"><h2>Photo</h2></div>
       <label class="drop">
         <span class="thumb" id="thumb"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.1-3.1a2 2 0 0 0-2.8 0L6 21"/></svg></span>
@@ -303,16 +331,26 @@ body[data-view="gallery"] .top-actions .btn { display: none; }
       <div class="prop"><label for="zoom">Zoom</label><input type="range" id="zoom" min="100" max="250" value="100"><output class="val" for="zoom"></output></div>
     </section>
 
-    <section class="sec kind-social">
-      <div class="sec-head"><h2>Headline</h2><div class="toolbar"><button type="button" class="btn icon fmt" data-cmd="bold" title="Bold (⌘B)" aria-label="Bold"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12h9a4 4 0 0 1 0 8H7a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h7a4 4 0 0 1 0 8"/></svg></button>
+    <section class="sec kind-social kind-cover">
+      <div class="sec-head"><h2>Headline</h2><div class="toolbar kind-social"><button type="button" class="btn icon fmt" data-cmd="bold" title="Bold (⌘B)" aria-label="Bold"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12h9a4 4 0 0 1 0 8H7a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h7a4 4 0 0 1 0 8"/></svg></button>
           <button type="button" class="btn icon fmt" data-cmd="italic" title="Italic (⌘I)" aria-label="Italic"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 4h-9M14 20H5M15 4 9 20"/></svg></button></div></div>
       <div class="editor" id="title" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Headline">How wildfires creeping toward wine regions in Spain and France may affect this year’s harvest</div>
-      <div class="prop wide"><span>Align</span><div class="seg" id="align">
+      <div class="prop wide kind-social"><span>Align</span><div class="seg" id="align">
         <button type="button" data-v="left" aria-label="Align left"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 12H3M17 18H3M21 6H3"/></svg></button><button type="button" data-v="center" aria-label="Align center"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M17 12H7M19 18H5M21 6H3"/></svg></button>
       </div></div>
-      <div class="prop wide"><span>Color</span><div class="swatches" id="color">
+      <div class="prop wide kind-social"><span>Color</span><div class="swatches" id="color">
         <button type="button" data-v="#fff" style="background:#fff" aria-label="White text"></button><button type="button" data-v="#000" style="background:#000" aria-label="Black text"></button>
       </div></div>
+    </section>
+
+    <section class="sec kind-social kind-cover">
+      <div class="sec-head"><h2 id="paraLabel">Paragraph</h2>
+        <div class="seg" id="paraOn"><button type="button" data-v="on">On</button><button type="button" data-v="off">Off</button></div>
+      </div>
+      <div id="paraControls" hidden>
+        <div class="editor" id="para" contenteditable="true" role="textbox" aria-multiline="true" aria-labelledby="paraLabel"></div>
+        <p class="note">Sits under the headline and moves with it.</p>
+      </div>
     </section>
 
     <section class="sec kind-social">
@@ -354,13 +392,17 @@ body[data-view="gallery"] .top-actions .btn { display: none; }
 <script src="text-quote-render.js"></script>
 <script src="quotes.js"></script>
 <script src="autolayout.js"></script>
+<script src="review2026.js"></script>
+<script src="review-2026/data.js"></script>
 <script>
 // Frame spec from the Figma "Bottom" template: 1080×1350, 80px margins, 64px logo, Kepler 72/120%.
 const W = 1080, H = 1350, M = 80, LOGO = 64, LOGO_GAP = 40, FULL_W = 920, NARROW_W = 600;
 const SIZE = 72, GRAD_STEPS = 16; // fixed by the template
+const PARA_SIZE = 36, PARA_LH = 50, PARA_GAP = 28; // the optional paragraph under the headline: Lato 36/50 (the site's body face; it runs wider than Kepler, so a step smaller)
 // Kepler Std Subhead: an installed copy first (it has real italic and bold), then the site's Adobe Fonts kit (regular
 // only, so bold and italic are synthesized), then Newsreader if neither loads.
 const FAMILY = '"QC Kepler Subhead", "kepler-std-subhead", "Newsreader", Georgia, serif';
+const PARA_FAMILY = 'Lato, "Helvetica Neue", Arial, sans-serif'; // paragraphs: the site's body face
 
 // The Figma template set. v: top|middle|bottom, h: left|center|right, w: full|narrow, logo corner, gradient direction.
 const PRESETS = [
@@ -389,8 +431,9 @@ let kind = 'social'; // the selected artboard's kind: 'social' (photo + headline
 const tqQuote = $('tqQuote'), tqAttr = $('tqAttr');
 let regions = [];
 const history = new WeakMap(); // per-slide undo stacks; see commit() and travel()
-const titleEl = $('title');
-const state = { preset: PRESETS[0], logo: 'tl', align: 'left', color: '#fff', bg: 'photo', gOn: 'on' };
+const titleEl = $('title'), paraEl = $('para');
+// para: the paragraph under the headline, off unless a post turns it on. cover: the 2026 cover's style, lockup: how the older styles set the series title, ground: black or white for Mosaic and Center (cover slides only).
+const state = { preset: PRESETS[0], logo: 'tl', align: 'left', color: '#fff', bg: 'photo', gOn: 'on', para: 'off', cover: 'mosaic', lockup: 'stack', ground: 'dark' };
 // Gradient runs from g0 (full darkness) to g1 (clear), in post pixels; the canvas handles move these.
 let g0 = { x: W / 2, y: H }, g1 = { x: W / 2, y: H * 0.3 };
 const GRAD_FOR = {
@@ -456,9 +499,9 @@ function runsFrom(el) {
   return out.filter((r) => r.text);
 }
 
-const fontFor = (r, size) => `${r.i ? 'italic ' : ''}${r.b ? 700 : 400} ${size}px ${FAMILY}`;
+const fontFor = (r, size, family = FAMILY) => `${r.i ? 'italic ' : ''}${r.b ? 700 : 400} ${size}px ${family}`;
 
-function layout(runs, size, maxW) {
+function layout(runs, size, maxW, family = FAMILY) {
   const words = [];
   let cur = [];
   const flush = () => { if (cur.length) words.push(cur); cur = []; };
@@ -467,11 +510,11 @@ function layout(runs, size, maxW) {
       if (!part) continue;
       if (part === '\n') { flush(); words.push('\n'); }
       else if (/^[ \t]+$/.test(part)) flush();
-      else { ctx.font = fontFor(r, size); cur.push({ text: part, font: ctx.font, w: ctx.measureText(part).width }); }
+      else { ctx.font = fontFor(r, size, family); cur.push({ text: part, font: ctx.font, w: ctx.measureText(part).width }); }
     }
   }
   flush();
-  ctx.font = fontFor({}, size);
+  ctx.font = fontFor({}, size, family);
   const space = ctx.measureText(' ').width;
   const lines = [{ words: [], w: 0 }];
   for (const word of words) {
@@ -516,10 +559,12 @@ function textBox() {
   const p = state.preset, size = SIZE, lh = size * 1.2; // 120%, as in the Figma template
   const maxW = state.textW ?? (p.w === 'full' ? FULL_W : NARROW_W); // textW: dragged on the canvas; null = the layout's width
   const block = balance(runsFrom(titleEl), size, maxW);
+  // The paragraph, when on, sets in the headline's column; the two are placed as one block (hh is the headline's share).
+  const para = state.para === 'on' ? layout(runsFrom(paraEl), PARA_SIZE, maxW, PARA_FAMILY) : null;
   // Position by the balanced block's real width so right- and center-anchored layouts still meet their margin.
-  const w = Math.max(...block.lines.map((l) => l.w));
+  const w = Math.max(...block.lines.map((l) => l.w), ...(para ? para.lines.map((l) => l.w) : []));
   const x = p.h === 'left' ? M : p.h === 'right' ? W - M - w : (W - w) / 2;
-  const h = block.lines.length * lh;
+  const hh = block.lines.length * lh, h = hh + (para ? PARA_GAP + para.lines.length * PARA_LH : 0);
   // Reserve the logo's band when the text shares its edge and overlaps it horizontally.
   const lb = logoBox();
   const overlapX = x < lb.x + LOGO && x + w > lb.x;
@@ -536,7 +581,7 @@ function textBox() {
     y = h <= hi - lo ? clampRange(y, lo, hi - h) : y;
   }
   const boxX = p.h === 'left' ? M : p.h === 'right' ? W - M - maxW : (W - maxW) / 2;
-  return { x, y, w, h, lh, size, block, maxW, boxX, fits: y >= lo - 0.5 && y + h <= hi + 0.5 };
+  return { x, y, w, h, hh, lh, size, block, para, maxW, boxX, fits: y >= lo - 0.5 && y + h <= hi + 0.5 };
 }
 
 // In blurred-backdrop mode the sharp photo pins to the edge opposite the headline; the rest is the blurred band.
@@ -644,6 +689,24 @@ function draw() {
     boards[active].el.querySelector('.name').textContent = `Quote${who ? ` · ${who}` : ''}`;
     return;
   }
+  if (kind === 'cover') {
+    // The 2026 at Northeastern cover (review2026.js). It draws the photo through photoGeo, so focus and zoom work as usual.
+    const heading = titleEl.textContent.trim() || 'Heading', style = state.cover;
+    const grid = style === 'mosaic' || style === 'center';
+    $('groundRow').style.display = grid ? '' : 'none'; $('lockupRow').style.display = grid ? 'none' : '';
+    geo = null;
+    // Mosaic and Center are built from the carousel's own slides: the photos of its first posts, in order.
+    if (grid) R26.covers[style](ctx, { heading, light: state.ground === 'light', seed: recapSeed(boards[active].story),
+      photos: boards.filter((b) => b.kind === 'social' && b.photo && !isVideo(b.photo)).map((b) => b.photo) });
+    else R26.covers[style](ctx, { heading, title: state.lockup, para: state.para === 'on' ? paraEl.textContent.trim() : '', ...(style === 'dissolve' ? { seed: recapSeed(boards[active].story) } : {}),
+      photo: photo && style !== 'field' ? (g, x, y, w, h) => { geo = photoGeo(x, y, w, h); drawPhoto(geo); } : null });
+    regions = [];
+    $('warn').hidden = true;
+    $('gradUi').style.display = 'none';
+    boards[active].el.querySelector('.name').textContent = `Cover · ${heading}`;
+    syncPanel();
+    return;
+  }
   const tb = textBox();
   ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W, H);
 
@@ -669,7 +732,7 @@ function draw() {
   drawGradient();
 
   // Headline (the on-canvas editor draws it while it's being edited)
-  regions = [{ editor: titleEl, x: tb.x, y: tb.y, w: tb.w, h: tb.h, size: SIZE, lh: tb.lh, family: FAMILY, color: state.color, align: state.align,
+  regions = [{ editor: titleEl, x: tb.x, y: tb.y, w: tb.w, h: tb.hh, size: SIZE, lh: tb.lh, family: FAMILY, color: state.color, align: state.align,
     box: { x: tb.boxX, w: tb.maxW }, anchor: state.preset.h, min: 240, max: FULL_W, onResize: (w) => { state.textW = w; } }];
   if (CanvasEdit.editing !== titleEl) {
   ctx.fillStyle = state.color; ctx.textBaseline = 'alphabetic';
@@ -686,25 +749,50 @@ function draw() {
   });
   }
 
+  if (tb.para) {
+    const py = tb.y + tb.hh + PARA_GAP;
+    regions.push({ editor: paraEl, x: tb.x, y: py, w: tb.w, h: tb.para.lines.length * PARA_LH, size: PARA_SIZE, lh: PARA_LH, family: PARA_FAMILY, color: state.color, align: state.align,
+      box: { x: tb.boxX, w: tb.maxW }, anchor: state.preset.h, min: 240, max: FULL_W, onResize: (w) => { state.textW = w; } });
+    if (CanvasEdit.editing !== paraEl) {
+      ctx.fillStyle = state.color; ctx.globalAlpha = 0.9; ctx.textBaseline = 'alphabetic';
+      ctx.font = fontFor({}, PARA_SIZE, PARA_FAMILY);
+      const pm = ctx.measureText('Hg'), pa = pm.fontBoundingBoxAscent ?? PARA_SIZE * 0.8, pd = pm.fontBoundingBoxDescent ?? PARA_SIZE * 0.2;
+      tb.para.lines.forEach((line, n) => {
+        const y = py + n * PARA_LH + (PARA_LH - (pa + pd)) / 2 + pa;
+        let cx = tb.x + (state.align === 'center' ? (tb.w - line.w) / 2 : 0);
+        line.words.forEach((word, wi) => {
+          if (wi) cx += tb.para.space;
+          for (const seg of word) { ctx.font = seg.font; ctx.fillText(seg.text, cx, y); cx += seg.w; }
+        });
+      });
+      ctx.globalAlpha = 1;
+    }
+  }
+
   const lb = logoBox();
   drawLogo(lb.x, lb.y);
 
   $('warn').hidden = tb.fits;
   boards[active].el.querySelector('.name').textContent = titleEl.textContent.trim() || 'Untitled post';
+  drawGradientUi();
+  syncPanel();
+}
+// The panel's read-outs and pressed states for the selected post.
+function syncPanel() {
   for (const o of document.querySelectorAll('output[for]')) {
     const id = o.htmlFor.value, unit = '%';
     o.textContent = $(id).value + unit;
   }
   $('blurControls').hidden = state.bg !== 'blur';
   $('gradControls').hidden = state.gOn === 'off';
-  drawGradientUi();
+  $('paraControls').hidden = state.para !== 'on';
   syncPressed();
   paintRanges();
 }
 
 // controls
 function syncPressed() {
-  for (const [id, val] of [['align', state.align], ['color', state.color], ['bgMode', state.bg], ['corners', state.logo], ['gOn', state.gOn]])
+  for (const [id, val] of [['align', state.align], ['color', state.color], ['bgMode', state.bg], ['corners', state.logo], ['gOn', state.gOn], ['paraOn', state.para], ['coverStyle', state.cover], ['lockup', state.lockup], ['ground', state.ground]])
     for (const b of $(id).querySelectorAll('button')) b.setAttribute('aria-pressed', b.dataset.v === val);
   for (const b of $('place').querySelectorAll('button')) b.setAttribute('aria-pressed', b.dataset.v === `${state.preset.v}-${state.preset.h}`);
   for (const b of $('width').querySelectorAll('button')) b.setAttribute('aria-pressed', b.dataset.v === state.preset.w);
@@ -738,7 +826,9 @@ const seg = (id, key) => $(id).addEventListener('click', (e) => {
   const b = e.target.closest('button'); if (!b) return;
   state[key] = b.dataset.v; draw();
 });
-seg('align', 'align'); seg('color', 'color'); seg('bgMode', 'bg'); seg('corners', 'logo'); seg('gOn', 'gOn');
+seg('align', 'align'); seg('color', 'color'); seg('bgMode', 'bg'); seg('corners', 'logo'); seg('gOn', 'gOn'); seg('paraOn', 'para'); seg('coverStyle', 'cover'); seg('lockup', 'lockup'); seg('ground', 'ground');
+// Turning the paragraph on with nothing written gives the post a line to replace.
+$('paraOn').addEventListener('click', () => { if (state.para === 'on' && !paraEl.textContent.trim()) { paraEl.textContent = 'Add a sentence or two under the headline.'; draw(); } });
 
 // Drag a gradient handle; the other end stays put.
 for (const [id, which] of [['gStart', 0], ['gEnd', 1]]) {
@@ -759,7 +849,7 @@ for (const [id, which] of [['gStart', 0], ['gEnd', 1]]) {
 addEventListener('resize', drawGradientUi);
 
 for (const el of document.querySelectorAll('input[type=range]')) el.addEventListener('input', draw);
-for (const ed of [titleEl, tqQuote, tqAttr]) ed.addEventListener('input', draw);
+for (const ed of [titleEl, paraEl, tqQuote, tqAttr]) ed.addEventListener('input', draw);
 
 document.querySelectorAll('.fmt').forEach((btn) => {
   const editor = btn.closest('.sec').querySelector('.editor');
@@ -822,6 +912,7 @@ function loadPhoto(file) {
 // last 50 stories with what it picked next to the house default.
 const REVIEW = new URLSearchParams(location.search).has('review');
 const AUTO = REVIEW || new URLSearchParams(location.search).has('auto');
+const RECAP = new URLSearchParams(location.search).has('2026'); // the 2026 Review tab
 
 // Stories come from the site's public REST API (stories are the `newspost` type).
 const SITE = 'https://news.northeastern.edu';
@@ -896,10 +987,11 @@ function fitGradient(p, tb, textLum) {
   const [ax, ay] = full, ux = (full[2] - ax) / maxLen, uy = (full[3] - ay) / maxLen;
   return [ax, ay, ax + ux * len, ay + uy * len];
 }
-function chooseLayout(an, img, titleHtml) {
+// paraHtml: the paragraph the post will carry under its headline, so the layout and gradient are sized for both.
+function chooseLayout(an, img, titleHtml, paraHtml = '') {
   const [iw, ih] = mediaSize(img), s = Math.max(W / iw, H / ih), dw = iw * s, dh = ih * s;
-  const saved = { ...state }, savedTitle = titleEl.innerHTML;
-  titleEl.innerHTML = titleHtml;
+  const saved = { ...state }, savedTitle = titleEl.innerHTML, savedPara = paraEl.innerHTML;
+  titleEl.innerHTML = titleHtml; paraEl.innerHTML = paraHtml; state.para = paraHtml ? 'on' : 'off';
   const { gw, gh, sal, busy, lum } = an, cw = dw / gw, ch = dh / gh;
   let salAll = 0;
   for (const v of sal) salAll += v;
@@ -969,7 +1061,7 @@ function chooseLayout(an, img, titleHtml) {
       results.push({ preset: p, dx, dy, cost, grad, parts, fp, text: { x: tb.x, y: tb.y, w: tb.w, h: tb.h }, logo: { ...lb, w: LOGO, h: LOGO } });
     }
   }
-  Object.assign(state, saved); titleEl.innerHTML = savedTitle;
+  Object.assign(state, saved); titleEl.innerHTML = savedTitle; paraEl.innerHTML = savedPara;
   results.sort((a, b) => a.cost - b.cost);
   const best = results[0];
   // One result per layout for the runner-up list.
@@ -1117,10 +1209,12 @@ async function openFromGallery(st, tile) {
 }
 function showView(v) {
   if (v === 'gallery' && REVIEW) v = 'review';
+  if (v === 'gallery' && RECAP) v = 'recap';
   document.body.dataset.view = v;
   updateCrumbs();
   dispatchEvent(new Event('studio:view'));
   if (v === 'editor') { drawGradientUi(); Tour.init('social-post', EDITOR_TOUR); }
+  else if (v === 'recap') renderRecap();
   else { renderGallery(); if (gallery.updated) Tour.init('social-gallery', GALLERY_TOUR); }
 }
 $('galleryRefresh').addEventListener('click', () => refreshGallery());
@@ -1146,7 +1240,7 @@ setInterval(() => { if (document.body.dataset.view === 'gallery') $('galleryStat
 const files = [];
 let file = null, boards = [], active = 0;
 const snapshot = () => ({
-  kind, quote: tqQuote.innerHTML, attr: tqAttr.innerHTML, photo, focus: { ...focus }, zoom: $('zoom').value, title: titleEl.innerHTML, state: { ...state },
+  kind, quote: tqQuote.innerHTML, attr: tqAttr.innerHTML, photo, focus: { ...focus }, zoom: $('zoom').value, title: titleEl.innerHTML, para: paraEl.innerHTML, state: { ...state },
   g0: { ...g0 }, g1: { ...g1 }, gDark: $('gDark').value, insetH: $('insetH').value,
 });
 function makeBoard(post) {
@@ -1198,7 +1292,7 @@ function select(i, save = true) {
   canvas = b.canvas; ctx = canvas.getContext('2d');
   kind = b.kind || 'social'; document.body.dataset.kind = kind;
   tqQuote.innerHTML = b.quote || ''; tqAttr.innerHTML = b.attr || '';
-  photo = b.photo; focus = { ...b.focus }; $('zoom').value = b.zoom; titleEl.innerHTML = b.title;
+  photo = b.photo; focus = { ...b.focus }; $('zoom').value = b.zoom; titleEl.innerHTML = b.title; paraEl.innerHTML = b.para || '';
   Object.assign(state, b.state); g0 = { ...b.g0 }; g1 = { ...b.g1 }; $('gDark').value = b.gDark; $('insetH').value = b.insetH;
   for (const x of boards) x.el.classList.toggle('selected', x === b);
   canvas.parentNode.append($('gradUi'));
@@ -1224,7 +1318,7 @@ function removeBoard(i) {
   boards.splice(i, 1);
   if (active > i || (wasActive && active >= boards.length)) active = Math.max(0, active - 1);
   select(active, false);
-  sayAction(`Deleted ${board.kind === 'quote' ? 'the text quote' : board.kind === 'end' ? 'the end slide' : 'the post'}.`, 'Undo', () => {
+  sayAction(`Deleted ${board.kind === 'quote' ? 'the text quote' : board.kind === 'end' ? 'the end slide' : board.kind === 'cover' ? 'the cover' : 'the post'}.`, 'Undo', () => {
     if (file !== f) openFile(f);
     Object.assign(boards[active], snapshot());
     boards.splice(i, 0, board);
@@ -1416,7 +1510,7 @@ Object.assign(state, { preset: PRESETS[0], logo: PRESETS[0].logo, align: PRESETS
 [g0, g1] = ((p) => [{ x: p[0], y: p[1] }, { x: p[2], y: p[3] }])(GRAD_FOR[PRESETS[0].grad]);
 const DEFAULT_POST = { ...snapshot(), kind: 'social', photo: null, focus: { x: 0.5, y: 0.4 }, zoom: 100, slug: null, story: null };
 openFile(makeFile('Blank post', null, [{ ...DEFAULT_POST }]));
-Promise.all(['400', 'italic 400', '700', 'italic 700'].map((v) => document.fonts.load(`${v} 40px ${FAMILY}`)).concat(TextQuoteCard.ready())).then(draw, draw);
+Promise.all(['400', 'italic 400', '700', 'italic 700'].flatMap((v) => [FAMILY, PARA_FAMILY].map((f) => document.fonts.load(`${v} 40px ${f}`))).concat(TextQuoteCard.ready())).then(draw, draw);
 document.fonts.ready.then(draw);
 
 CanvasEdit.attach({ canvas: () => canvas, wrap: () => canvas.parentNode, root: stage, W, regions: () => regions, redraw: draw });
@@ -1577,6 +1671,99 @@ $('reviewExport').addEventListener('click', () => {
   });
 });
 $('reviewOverlay').addEventListener('change', (e) => $('review').classList.toggle('overlay', e.target.checked));
+
+// 2026 Review (social.html?2026): the seven year-end carousels listed in review-2026/data.js. Each strip is the cover
+// and the category's selected stories, with the publish date, page views and (once added) Instagram likes under
+// each slide. Opening one builds it as a file: cover, a post per story with its paragraph on, and the end slide.
+const recap = { stories: new Map() }; // slug -> the story from the site (photo, blurb)
+// Each category's cover gets its own arrow pattern, so the covers in a row aren't one motif repeated.
+const recapSeed = (id) => 12 + 5 * Math.max(0, RECAP_2026.categories.findIndex((c) => `2026-${c.key}` === id));
+const fmtDate = (iso) => new Date(`${iso}T12:00:00`).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+const num = (n) => n.toLocaleString('en-US');
+function blurbFrom(html) {
+  const t = new DOMParser().parseFromString(html, 'text/html').body.textContent.replace(/\s+/g, ' ').trim();
+  return t.length <= 170 ? t : (t.match(/^.{40,170}?[.!?](?=\s)/) || [t])[0];
+}
+async function loadRecapCategory(cat) {
+  const res = await fetch(`${SITE}/wp-json/wp/v2/newspost?slug=${cat.stories.map((s) => s.slug).join(',')}&per_page=30&${STORY_FIELDS},excerpt`);
+  if (!res.ok) throw new Error(`The site answered ${res.status}.`);
+  for (const item of await res.json()) recap.stories.set(item.slug, { ...storyFromApi(item), blurb: blurbFrom(item.excerpt?.rendered || '') });
+}
+function renderRecap() {
+  const root = $('recapCats');
+  root.innerHTML = '';
+  for (const cat of RECAP_2026.categories) {
+    const sec = document.createElement('section');
+    sec.className = 'recap-cat';
+    sec.innerHTML = `<div class="recap-cat-head"><div><h2></h2><p>${cat.stories.length} stories · ${num(cat.stories.reduce((n, s) => n + s.views, 0))} page views</p></div>
+      <button type="button" class="btn primary">${files.some((f) => f.story === `2026-${cat.key}`) ? 'Continue editing' : 'Open carousel'}</button></div><div class="recap-strip"></div>`;
+    sec.querySelector('h2').textContent = cat.name;
+    sec.querySelector('.btn').addEventListener('click', (e) => openRecap(cat, 0, e.currentTarget));
+    const strip = sec.querySelector('.recap-strip');
+    const cover = document.createElement('button');
+    cover.type = 'button'; cover.className = 'tile recap-cover';
+    cover.innerHTML = `<span class="tile-art"><canvas width="${W}" height="${H}" aria-label="${escapeHtml(cat.name)} cover"></canvas><span class="tile-open">Edit cover</span></span>
+      <span class="tile-meta"><span class="tile-title">Cover</span><span class="tile-date">Mosaic</span></span>`;
+    const cg = cover.querySelector('canvas').getContext('2d'), look = { heading: cat.headline || cat.name, seed: recapSeed(`2026-${cat.key}`) };
+    R26.covers.mosaic(cg, look); // bare until the first six stories' photos arrive
+    Promise.all(cat.stories.slice(0, 6).map((s) => new Promise((res) => { const src = recap.stories.get(s.slug)?.thumb, im = new Image(); if (!src) return res(null); im.onload = () => res(im); im.onerror = () => res(null); im.src = src; })))
+      .then((photos) => { if (photos.some(Boolean)) R26.covers.mosaic(cg, { ...look, photos }); });
+    cover.addEventListener('click', () => openRecap(cat, 0, cover));
+    strip.append(cover);
+    cat.stories.forEach((s, n) => {
+      const st = recap.stories.get(s.slug), tile = document.createElement('button');
+      tile.type = 'button'; tile.className = 'tile';
+      tile.innerHTML = `<span class="tile-art">${st?.thumb ? '<img class="tile-img" alt="" loading="lazy">' : ''}${BADGE}<span class="tile-head"></span><span class="tile-open">Edit slide</span></span>
+        <span class="tile-meta"><span class="tile-title"></span><span class="tile-date">${fmtDate(s.date)}</span><span class="tile-stats">${num(s.views)} page views${s.likes == null ? '' : ` · ${num(s.likes)} likes`}</span></span>`;
+      const img = tile.querySelector('img');
+      if (img) { img.onload = () => img.classList.add('in'); img.src = st.thumb; }
+      tile.querySelector('.tile-head').textContent = tile.querySelector('.tile-title').textContent = s.title || st?.title;
+      tile.addEventListener('click', () => openRecap(cat, n + 1, tile));
+      strip.append(tile);
+    });
+    root.append(sec);
+  }
+}
+async function openRecap(cat, slide, el) {
+  if (document.body.classList.contains('opening')) return;
+  const id = `2026-${cat.key}`;
+  let f = files.find((x) => x.story === id);
+  if (!f) {
+    el.classList.add('opening'); document.body.classList.add('opening');
+    try {
+      const imgs = await Promise.all(cat.stories.map((s) => { const src = recap.stories.get(s.slug)?.src; // A photo that hasn't arrived in 25 seconds is left out, so one stalled download can't hold the carousel shut.
+        return src ? Promise.race([loadImage(src, true).catch(() => null), new Promise((r) => setTimeout(r, 25000, null))]) : null; }));
+      const posts = [{ ...DEFAULT_POST, kind: 'cover', photo: imgs.find(Boolean) || null, title: escapeHtml(cat.headline || cat.name), para: escapeHtml(cat.para), story: id, state: { ...DEFAULT_POST.state, para: 'on' } }];
+      for (const [n, s] of cat.stories.entries()) { // one at a time: choosing a layout measures with the shared canvas
+        const st = recap.stories.get(s.slug), img = imgs[n], title = escapeHtml(s.title || st?.title), para = escapeHtml(s.blurb || st?.blurb || '');
+        // Always laid out to the photo: crop, headline position and gradient are chosen with the paragraph in place.
+        let auto = img ? await AutoLayout.analyze(img).then((an) => autoPost(chooseLayout(an, img, title, para)), () => ({})) : {};
+        // A layout set by hand in data.js (after looking at the slide) wins over the automatic one: { preset, focus: [x, y], zoom }.
+        if (img && s.layout) { const L = s.layout, focus = L.focus ? { x: L.focus[0], y: L.focus[1] } : auto.focus || DEFAULT_POST.focus, preset = PRESETS.find((q) => q.name === L.preset);
+          auto = { ...(preset ? autoPost({ preset, focus }) : auto), focus, zoom: L.zoom || 100 }; }
+        posts.push({ ...DEFAULT_POST, kind: 'social', photo: img, title, para, slug: s.slug, ...auto,
+          state: { ...(auto.state || DEFAULT_POST.state), para: para ? 'on' : 'off' } });
+      }
+      posts.push({ ...DEFAULT_POST, kind: 'end', story: id });
+      f = makeFile(`2026 · ${cat.name}`, id, posts);
+    } finally { el.classList.remove('opening'); document.body.classList.remove('opening'); }
+  }
+  if (f === file) select(slide); else { f.active = slide; openFile(f); }
+  showView('editor');
+}
+if (RECAP) {
+  $('recapTab').setAttribute('aria-current', 'page');
+  document.querySelector('.tabs a[href="social.html"]').removeAttribute('aria-current');
+  $('crumbHome').textContent = '2026 Review';
+  R26.fonts().then(async () => {
+    renderRecap();
+    const loaded = await Promise.allSettled(RECAP_2026.categories.map(loadRecapCategory));
+    if (document.body.dataset.view === 'recap') renderRecap();
+    $('recapStatus').textContent = loaded.some((r) => r.status === 'rejected') ? 'Couldn’t reach news.northeastern.edu for some photos. Reload to try again.'
+      : `The five stories selected for each category. ${RECAP_2026.views}.${RECAP_2026.likes ? ` ${RECAP_2026.likes}.` : ' Instagram likes haven’t been added yet.'}`;
+  });
+}
+R26.fonts().then(() => { if (kind === 'cover') draw(); });
 showView('gallery');
 refreshGallery();
 if (REVIEW) Promise.all([document.fonts.ready, TextQuoteCard.ready()]).then(runReview);
