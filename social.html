@@ -322,7 +322,7 @@ body[data-view="gallery"] .top-actions .btn { display: none; }
 
     <section class="sec kind-cover">
       <div class="sec-head"><h2>Cover</h2></div>
-      <div class="seg" id="coverStyle"><button type="button" data-v="mosaic">Mosaic</button><button type="button" data-v="center">Grid</button><button type="button" data-v="dissolve">Dissolve</button><button type="button" data-v="photo">Photo</button><button type="button" data-v="field">Field</button></div>
+      <div class="seg" id="coverStyle"><button type="button" data-v="center">Grid</button><button type="button" data-v="mosaic">Mosaic</button><button type="button" data-v="dissolve">Dissolve</button><button type="button" data-v="photo">Photo</button><button type="button" data-v="field">Field</button></div>
       <p class="note">Mosaic and Grid are built from the carousel’s photos. The other three are the earlier 2026 at Northeastern covers.</p>
       <div id="picksRow"><div class="picks" id="coverPicks" role="group" aria-label="Cover photos"></div>
         <p class="note">Numbered photos are on the cover, in that order. To swap one, click it to free its place, then click the photo to put there.</p></div>
@@ -442,7 +442,7 @@ let regions = [];
 const history = new WeakMap(); // per-slide undo stacks; see commit() and travel()
 const titleEl = $('title'), paraEl = $('para');
 // para: the paragraph under the headline, off unless a post turns it on. cover: the 2026 cover's style, lockup: how the older styles set the series title, ground: black or white for Mosaic and Center (cover slides only).
-const state = { preset: PRESETS[0], logo: 'tl', align: 'left', color: '#fff', bg: 'photo', gOn: 'on', para: 'off', cover: 'mosaic', lockup: 'stack', ground: 'dark' };
+const state = { preset: PRESETS[0], logo: 'tl', align: 'left', color: '#fff', bg: 'photo', gOn: 'on', para: 'off', cover: 'center', lockup: 'stack', ground: 'dark' };
 // Gradient runs from g0 (full darkness) to g1 (clear), in post pixels; the canvas handles move these.
 let g0 = { x: W / 2, y: H }, g1 = { x: W / 2, y: H * 0.3 };
 const GRAD_FOR = {
@@ -1712,11 +1712,11 @@ function renderRecap() {
     const cover = document.createElement('button');
     cover.type = 'button'; cover.className = 'tile recap-cover';
     cover.innerHTML = `<span class="tile-art"><canvas width="${W}" height="${H}" aria-label="${escapeHtml(cat.name)} cover"></canvas><span class="tile-open">Edit cover</span></span>
-      <span class="tile-meta"><span class="tile-title">Cover</span><span class="tile-date">Mosaic</span></span>`;
+      <span class="tile-meta"><span class="tile-title">Cover</span><span class="tile-date">Grid</span></span>`;
     const cg = cover.querySelector('canvas').getContext('2d'), look = { heading: cat.headline || cat.name, seed: recapSeed(`2026-${cat.key}`) };
-    R26.covers.mosaic(cg, look); // bare until the first six stories' photos arrive
-    Promise.all(cat.stories.slice(0, 6).map((s) => new Promise((res) => { const src = recap.stories.get(s.slug)?.thumb, im = new Image(); if (!src) return res(null); im.onload = () => res(im); im.onerror = () => res(null); im.src = src; })))
-      .then((photos) => { if (photos.some(Boolean)) R26.covers.mosaic(cg, { ...look, photos }); });
+    R26.covers.center(cg, look); // bare until the first four stories' photos arrive
+    Promise.all(cat.stories.slice(0, 4).map((s) => new Promise((res) => { const src = recap.stories.get(s.slug)?.thumb, im = new Image(); if (!src) return res(null); im.onload = () => res(im); im.onerror = () => res(null); im.src = src; })))
+      .then((photos) => { if (photos.some(Boolean)) R26.covers.center(cg, { ...look, photos }); });
     cover.addEventListener('click', () => openRecap(cat, 0, cover));
     strip.append(cover);
     cat.stories.forEach((s, n) => {
