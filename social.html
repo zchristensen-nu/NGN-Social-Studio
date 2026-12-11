@@ -919,7 +919,7 @@ const RECAP = new URLSearchParams(location.search).has('2026'); // the 2026 Revi
 
 // Stories come from the site's public REST API (stories are the `newspost` type).
 const SITE = 'https://news.northeastern.edu';
-const STORY_FIELDS = '_embed=wp:featuredmedia&_fields=id,date,link,slug,title,_links,_embedded';
+const STORY_FIELDS = '_embed=wp:featuredmedia&_fields=id,date,link,slug,title,excerpt,_links,_embedded';
 function storyFromApi(item) {
   const media = item._embedded?.['wp:featuredmedia']?.[0];
   return {
@@ -927,6 +927,7 @@ function storyFromApi(item) {
     title: new DOMParser().parseFromString(item.title.rendered, 'text/html').body.textContent.replace(/\s+/g, ' ').trim(),
     src: media?.source_url || null,
     thumb: media?.media_details?.sizes?.medium_large?.source_url || media?.source_url || null,
+    blurb: blurbFrom(item.excerpt?.rendered || ''), // the site's description: a post's paragraph, off until the editor turns it on
   };
 }
 async function fetchStory(link) {
@@ -936,10 +937,10 @@ async function fetchStory(link) {
   const slug = url.pathname.split('/').filter(Boolean).pop();
   if (!slug) throw new Error('not a story link');
   for (const type of ['newspost', 'posts']) {
-    const res = await fetch(`${url.origin}/wp-json/wp/v2/${type}?slug=${encodeURIComponent(slug)}&${STORY_FIELDS},excerpt`);
+    const res = await fetch(`${url.origin}/wp-json/wp/v2/${type}?slug=${encodeURIComponent(slug)}&${STORY_FIELDS}`);
     if (!res.ok) continue;
     const [item] = await res.json();
-    if (item) return { ...storyFromApi(item), blurb: blurbFrom(item.excerpt?.rendered || '') };
+    if (item) return storyFromApi(item);
   }
   throw new Error('no published story found');
 }
@@ -954,7 +955,7 @@ async function buildStoryFile(st) {
   const quotes = content ? StoryQuotes.find(content.content.rendered, 3) : [];
   const auto = AUTO && img ? autoPost(chooseLayout(await AutoLayout.analyze(img), img, escapeHtml(st.title))) : {};
   const posts = [
-    { ...DEFAULT_POST, kind: 'social', photo: img, title: escapeHtml(st.title), slug: st.slug, ...auto },
+    { ...DEFAULT_POST, kind: 'social', photo: img, title: escapeHtml(st.title), para: escapeHtml(st.blurb || ''), slug: st.slug, ...auto }, // the blurb waits behind the Paragraph toggle
     ...quotes.map((q) => quotePost(st.slug, q)),
     { ...DEFAULT_POST, kind: 'end', story: st.slug }, // the carousel's closing slide
   ];
@@ -1709,9 +1710,9 @@ function blurbFrom(html) {
   return t.length <= 170 ? t : (t.match(/^.{40,170}?[.!?](?=\s)/) || [t])[0];
 }
 async function loadRecapCategory(cat) {
-  const res = await fetch(`${SITE}/wp-json/wp/v2/newspost?slug=${cat.stories.map((s) => s.slug).join(',')}&per_page=30&${STORY_FIELDS},excerpt`);
+  const res = await fetch(`${SITE}/wp-json/wp/v2/newspost?slug=${cat.stories.map((s) => s.slug).join(',')}&per_page=30&${STORY_FIELDS}`);
   if (!res.ok) throw new Error(`The site answered ${res.status}.`);
-  for (const item of await res.json()) recap.stories.set(item.slug, { ...storyFromApi(item), blurb: blurbFrom(item.excerpt?.rendered || '') });
+  for (const item of await res.json()) recap.stories.set(item.slug, storyFromApi(item));
 }
 function renderRecap() {
   const root = $('recapCats');
