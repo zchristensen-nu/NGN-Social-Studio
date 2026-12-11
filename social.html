@@ -31,7 +31,14 @@
 /* Post kinds: the panels show only the controls the selected artboard uses */
 body[data-view="review"] main.workspace, body[data-view="review"] .gallery, body:not([data-view="review"]) .review { display: none !important; }
 .review { min-height: 0; overflow-y: auto; padding: 32px 40px 72px; }
-/* 2026 Review (social.html?2026): seven carousels, each a strip of its cover and five stories with their numbers underneath */
+/* cover photo picker: every photo in the carousel; the numbered ones are on the cover */
+.picks { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; margin-bottom: 6px; }
+.picks button { position: relative; aspect-ratio: 1; padding: 0; border: 0; border-radius: 4px; overflow: hidden; background: var(--field); cursor: pointer; }
+.picks img { display: block; width: 100%; height: 100%; object-fit: cover; opacity: .45; }
+.picks button[aria-pressed="true"] img { opacity: 1; }
+.picks button[aria-pressed="true"] { outline: 2px solid var(--text); outline-offset: -2px; }
+.picks b { position: absolute; left: 3px; top: 3px; min-width: 16px; padding: 0 4px; border-radius: 8px; background: #d41b2c; color: #fff; font: 600 11px/16px Inter, sans-serif; text-align: center; }
+/* 2026 Review (social.html?2026): seven carousels, each a strip of its cover and ten stories with their numbers underneath */
 body[data-view="recap"] main.workspace, body[data-view="recap"] .gallery, body:not([data-view="recap"]) .recap { display: none !important; }
 body[data-view="recap"] .top-actions .btn { display: none; }
 .recap { min-height: 0; overflow-y: auto; padding: 32px 40px 72px; }
@@ -316,7 +323,9 @@ body[data-view="gallery"] .top-actions .btn { display: none; }
     <section class="sec kind-cover">
       <div class="sec-head"><h2>Cover</h2></div>
       <div class="seg" id="coverStyle"><button type="button" data-v="mosaic">Mosaic</button><button type="button" data-v="center">Grid</button><button type="button" data-v="dissolve">Dissolve</button><button type="button" data-v="photo">Photo</button><button type="button" data-v="field">Field</button></div>
-      <p class="note">Mosaic and Grid show the carousel’s first photos (up to six and four) in slide order; reorder the slides to change them. The other three are the earlier 2026 at Northeastern covers.</p>
+      <p class="note">Mosaic and Grid are built from the carousel’s photos. The other three are the earlier 2026 at Northeastern covers.</p>
+      <div id="picksRow"><div class="picks" id="coverPicks" role="group" aria-label="Cover photos"></div>
+        <p class="note">Numbered photos are on the cover, in that order. To swap one, click it to free its place, then click the photo to put there.</p></div>
       <div class="prop wide" id="groundRow"><span id="groundLbl">Color</span><div class="seg" id="ground" role="group" aria-labelledby="groundLbl"><button type="button" data-v="dark">Black</button><button type="button" data-v="light">White</button></div></div>
       <div class="prop wide" id="lockupRow"><span id="lockupLbl">Title</span><div class="seg" id="lockup" role="group" aria-labelledby="lockupLbl"><button type="button" data-v="stack">Stack</button><button type="button" data-v="spine">Spine</button></div></div>
     </section>
@@ -693,11 +702,11 @@ function draw() {
     // The 2026 at Northeastern cover (review2026.js). It draws the photo through photoGeo, so focus and zoom work as usual.
     const heading = titleEl.textContent.trim() || 'Heading', style = state.cover;
     const grid = style === 'mosaic' || style === 'center';
-    $('groundRow').style.display = grid ? '' : 'none'; $('lockupRow').style.display = grid ? 'none' : '';
+    $('groundRow').style.display = $('picksRow').style.display = grid ? '' : 'none'; $('lockupRow').style.display = grid ? 'none' : '';
     geo = null;
-    // Mosaic and Center are built from the carousel's own slides: the photos of its first posts, in order.
-    if (grid) R26.covers[style](ctx, { heading, light: state.ground === 'light', seed: recapSeed(boards[active].story),
-      photos: boards.filter((b) => b.kind === 'social' && b.photo && !isVideo(b.photo)).map((b) => b.photo) });
+    // Mosaic and Grid are built from the carousel's own slides: the first photos to begin with, then whichever the picker has numbered.
+    if (grid) { const slots = coverPicks(style === 'center' ? 4 : 6);
+      R26.covers[style](ctx, { heading, light: state.ground === 'light', seed: recapSeed(boards[active].story), photos: slots.map((b) => b && b.photo) }); }
     else R26.covers[style](ctx, { heading, title: state.lockup, para: state.para === 'on' ? paraEl.textContent.trim() : '', ...(style === 'dissolve' ? { seed: recapSeed(boards[active].story) } : {}),
       photo: photo && style !== 'field' ? (g, x, y, w, h) => { geo = photoGeo(x, y, w, h); drawPhoto(geo); } : null });
     regions = [];
@@ -1724,6 +1733,35 @@ function renderRecap() {
     root.append(sec);
   }
 }
+// The cover's photos. The cover board keeps `picks`: up to six slides (or null for a freed place), in cover order.
+// ponytail: picks live on the board, outside undo; add them to snapshot() if undoing a swap matters.
+const PICK_MAX = 6;
+function coverPicks(n) {
+  const cover = boards[active], all = boards.filter((b) => b.kind === 'social' && b.photo && !isVideo(b.photo));
+  cover.picks = (cover.picks || all.slice(0, PICK_MAX)).map((b) => (all.includes(b) ? b : null)); // a deleted slide frees its place
+  const slots = cover.picks.slice(0, n), box = $('coverPicks'), sig = all.map((b) => b.photo.src + ':' + slots.indexOf(b)).join('|');
+  if (box.dataset.sig !== sig) {
+    box.dataset.sig = sig; box.textContent = '';
+    for (const b of all) { const at = slots.indexOf(b), btn = document.createElement('button'), img = new Image();
+      btn.type = 'button'; btn.setAttribute('aria-pressed', at >= 0); btn.title = b.el.querySelector('.name').textContent;
+      btn.setAttribute('aria-label', (at >= 0 ? `Cover photo ${at + 1}: ` : 'Not on the cover: ') + btn.title);
+      img.alt = ''; img.src = b.photo.src; btn.append(img);
+      if (at >= 0) { const tag = document.createElement('b'); tag.textContent = at + 1; btn.append(tag); }
+      btn.addEventListener('click', () => pickCover(b, n)); box.append(btn); }
+  }
+  return slots;
+}
+// Click a numbered photo to free its place; click any other to put it in the first free place.
+function pickCover(b, n) {
+  const picks = boards[active].picks, at = picks.indexOf(b);
+  if (at >= 0 && at < n) picks[at] = null;
+  else { while (picks.length < n) picks.push(null);
+    const free = picks.slice(0, n).indexOf(null);
+    if (free < 0) { say('Click a numbered photo first to free its place.'); return; }
+    if (at >= 0) picks[at] = null;
+    picks[free] = b; }
+  draw();
+}
 async function openRecap(cat, slide, el) {
   if (document.body.classList.contains('opening')) return;
   const id = `2026-${cat.key}`;
@@ -1760,7 +1798,7 @@ if (RECAP) {
     const loaded = await Promise.allSettled(RECAP_2026.categories.map(loadRecapCategory));
     if (document.body.dataset.view === 'recap') renderRecap();
     $('recapStatus').textContent = loaded.some((r) => r.status === 'rejected') ? 'Couldn’t reach news.northeastern.edu for some photos. Reload to try again.'
-      : `The five stories selected for each category. ${RECAP_2026.views}.${RECAP_2026.likes ? ` ${RECAP_2026.likes}.` : ' Instagram likes haven’t been added yet.'}`;
+      : `Ten stories per category: the five selected for the carousel first, then spares to swap in. ${RECAP_2026.views}.${RECAP_2026.likes ? ` ${RECAP_2026.likes}.` : ' Instagram likes haven’t been added yet.'}`;
   });
 }
 R26.fonts().then(() => { if (kind === 'cover') draw(); });
