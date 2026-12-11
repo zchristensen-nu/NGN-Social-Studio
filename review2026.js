@@ -224,7 +224,7 @@ const R26 = (() => {
     lockup(g, title, true); block(g, { heading, para, maxSize: size, maxH: 420 });
   }
   // D. Grid: the category's photos with the headline on a plain ground.
-  //   center: four photos edge to edge, the headline on a label where they meet, clusters of white arrows on the photos
+  //   center: four photos edge to edge, the headline on a label where they meet, no arrows
   //   mosaic: the headline top left on the ground, six square photos stepping up to the right, and
   //           the review site's arrows behind them: small, evenly spaced, tapering to specks at the edge of the shape
   // light: paper ground and ink type in place of ink ground and white type.
@@ -251,9 +251,6 @@ const R26 = (() => {
     photos.slice(0, 4).forEach((ph, n) => tile(ph, (n % 2) * (w + gap), (n >> 1) * (h + gap), w, h));
     const f = fitHeading(g, heading, 700, size || 112, 330, .98), pad = 56, bw = Math.ceil((f.unit * f.size + 2 * pad) / C) * C, bh = Math.ceil((MARK_H * .7 + 44 + f.lines.length * f.lead + 2 * pad - f.size * .2) / C) * C;
     const label = { x: (W - bw) / 2, y: (H - bh) / 2, w: bw, h: bh };
-    // clusters run up the northeast diagonal through the label's two free corners
-    field(g, { seed, avoid: [label], red: .08, gain: .55, paint: (d, red) => red ? RED : 'rgba(255,255,255,' + (.5 + .42 * d).toFixed(2) + ')',
-      bias: (px, py) => lerp(-.6, .6, near(Math.abs(px / W + py / H - 1), .3)) });
     g.fillStyle = ground; g.fillRect(label.x, label.y, bw, bh);
     g.save(); g.translate(W / 2 - MARK_W * .35, label.y + pad); g.scale(.7, .7); mark(g, 0, 0, type); g.restore();
     set(f, W / 2, label.y + pad + MARK_H * .7 + 44 + f.size * .7, 'center');
