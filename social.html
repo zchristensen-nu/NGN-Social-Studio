@@ -1103,7 +1103,7 @@ const quotePost = (story, q) => ({
 async function openStories(stories) {
   let first = null, msg = [];
   for (const st of stories) {
-    let f = files.find((x) => x.story === st.slug);
+    let f = files.find((x) => x.story === st.slug) || await self.Shared?.open(st.slug);
     if (!f) {
       const built = await buildStoryFile(st);
       f = built.file;
@@ -1164,7 +1164,7 @@ function renderGallery() {
     tile.type = 'button'; tile.className = 'tile';
     tile.innerHTML = `<span class="tile-art">${st.thumb ? '<img class="tile-img" alt="" loading="lazy">' : '<span class="tile-nophoto">No featured image</span>'}
         ${BADGE}<span class="tile-head"></span><span class="tile-open">Edit post</span></span>
-      <span class="tile-meta"><span class="tile-title"></span><span class="tile-date">${st.isNew ? '<b>New</b> · ' : ''}${ago(st.date)}${files.some((f) => f.story === st.slug) ? ' · <b>Open</b>' : ''}</span></span>`;
+      <span class="tile-meta"><span class="tile-title"></span><span class="tile-date">${st.isNew ? '<b>New</b> · ' : ''}${ago(st.date)}${files.some((f) => f.story === st.slug) ? ' · <b>Open</b>' : self.Shared?.rows.some((r) => r.key === st.slug) ? ' · <b>Edited</b>' : ''}</span></span>`;
     const img = tile.querySelector('img');
     if (img) { img.onload = () => img.classList.add('in'); img.src = st.thumb; }
     tile.querySelector('.tile-head').textContent = st.title;
@@ -1172,7 +1172,26 @@ function renderGallery() {
     tile.addEventListener('click', () => openFromGallery(st, tile));
     grid.append(tile);
   }
-  if (!shown.length) grid.innerHTML = `<p class="gallery-empty">No stories match “${escapeHtml(q)}”. Older stories may match: try Load older stories.</p>`;
+  // Blank posts the team saved (shared-save.js), newest first, ahead of the stories.
+  const drafts = (self.Shared?.rows || []).filter((r) => r.key.startsWith('draft-') && (!q || r.title.toLowerCase().includes(q)))
+    .sort((a, b) => (a.updated < b.updated ? 1 : -1));
+  for (const r of drafts.reverse()) {
+    const tile = document.createElement('button');
+    tile.type = 'button'; tile.className = 'tile';
+    tile.innerHTML = `<span class="tile-art">${r.thumb ? '<img class="tile-img in" alt="">' : ''}<span class="tile-open">Edit post</span></span>
+      <span class="tile-meta"><span class="tile-title"></span><span class="tile-date"><b>Blank post</b> · ${ago(new Date(r.updated))}</span></span>`;
+    if (r.thumb) tile.querySelector('img').src = r.thumb;
+    tile.querySelector('.tile-title').textContent = r.title;
+    tile.addEventListener('click', async () => {
+      if (document.body.classList.contains('opening')) return;
+      tile.classList.add('opening'); document.body.classList.add('opening');
+      const f = files.find((x) => x.key === r.key) || await self.Shared.open(r.key);
+      tile.classList.remove('opening'); document.body.classList.remove('opening');
+      if (f) { openFile(f); showView('editor'); }
+    });
+    grid.prepend(tile);
+  }
+  if (!shown.length && !drafts.length) grid.innerHTML = `<p class="gallery-empty">No stories match “${escapeHtml(q)}”. Older stories may match: try Load older stories.</p>`;
   $('galleryStatus').textContent = galleryLine();
 }
 $('gallerySearch').addEventListener('input', renderGallery);
@@ -1231,7 +1250,8 @@ function updateCrumbs() {
   $('crumbHome').disabled = !editing;
   $('crumbs').classList.toggle('home', !editing);
 }
-$('toEditor').addEventListener('click', () => { const f = files.find((x) => !x.story) || makeFile('Blank post', null, [{ ...DEFAULT_POST }]); f.used = true; openFile(f); showView('editor'); });
+// Blank post: a new one each time, unless the last one is still untouched.
+$('toEditor').addEventListener('click', () => { const f = files.find((x) => !x.story && !x.updated) || makeFile('Blank post', null, [{ ...DEFAULT_POST }]); f.used = true; openFile(f); showView('editor'); });
 setInterval(() => { if (!document.hidden) refreshGallery(); }, 5 * 60 * 1000);
 function galleryLine() {
   const n = gallery.sinceLast || 0;
@@ -1264,7 +1284,8 @@ function addBoard(post) {
   return board;
 }
 function makeFile(title, story, posts) {
-  const f = { title, story, boards: posts.map(makeBoard), active: 0, drawn: false };
+  // key: the file's row in the shared sheet (shared-save.js): the story's slug, or a new draft id for a blank post
+  const f = { title, story, key: story || `draft-${crypto.randomUUID().slice(0, 8)}`, boards: posts.map(makeBoard), active: 0, drawn: false };
   files.push(f);
   return f;
 }
@@ -1281,7 +1302,7 @@ function openFile(f) {
   file = f; boards = f.boards; active = f.active;
   const start = f.active; // select() records each slide as active during the first render
   for (const b of boards) $('boards').insertBefore(b.el, $('addWrap'));
-  if (!f.drawn) { for (let i = 0; i < boards.length; i++) select(i, false); f.drawn = true; } // first render of each artboard
+  if (!f.drawn) { for (let i = 0; i < boards.length; i++) select(i, false); f.drawn = true; self.Shared?.track(f); } // first render of each artboard
   select(start, false);
   $('importSec').hidden = !!f.story; // a story's file already has its story; import is for the blank post
   updateCrumbs();
@@ -1796,6 +1817,10 @@ async function openRecap(cat, slide, el) {
   let f = files.find((x) => x.story === id);
   if (!f) {
     el.classList.add('opening'); document.body.classList.add('opening');
+    f = await self.Shared?.open(id).finally(() => { el.classList.remove('opening'); document.body.classList.remove('opening'); });
+  }
+  if (!f) {
+    el.classList.add('opening'); document.body.classList.add('opening');
     try {
       const imgs = await Promise.all(cat.stories.map((s) => { const src = recap.stories.get(s.slug)?.src; // A photo that hasn't arrived in 25 seconds is left out, so one stalled download can't hold the carousel shut.
         return src ? Promise.race([loadImage(src, true).catch(() => null), new Promise((r) => setTimeout(r, 25000, null))]) : null; }));
@@ -1834,5 +1859,6 @@ showView('gallery');
 refreshGallery();
 if (REVIEW) Promise.all([document.fonts.ready, TextQuoteCard.ready()]).then(runReview);
 </script>
+<script src="shared-save.js"></script>
 </body>
 </html>
