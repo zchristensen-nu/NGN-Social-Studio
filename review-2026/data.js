@@ -23,7 +23,14 @@ const RECAP_2026 = {
      "date": "2026-10-02",
      "views": 713,
      "likes": null,
-     "blurb": "Rachel Oppong compared two cities’ homelessness crises, from her social work co-op at Boston’s Pine Street Inn to the arts with homeless youth in the Bay Area."
+     "blurb": "Rachel Oppong compared two cities’ homelessness crises, from her social work co-op at Boston’s Pine Street Inn to the arts with homeless youth in the Bay Area.",
+     "layout": {
+      "preset": "Bottom Left Corner",
+      "focus": [
+       0.44,
+       0.5
+      ]
+     }
     },
     {
      "slug": "scottish-parliament-co-op",
@@ -114,7 +121,14 @@ const RECAP_2026 = {
      "date": "2026-02-25",
      "views": 1485,
      "likes": null,
-     "blurb": "Ray Shurtleff had just started a co-op at the National Archives in 1963. At 21, he ended up working on the Warren Commission’s investigation."
+     "blurb": "Ray Shurtleff had just started a co-op at the National Archives in 1963. At 21, he ended up working on the Warren Commission’s investigation.",
+     "layout": {
+      "preset": "Bottom Left Corner",
+      "focus": [
+       0.3,
+       0.5
+      ]
+     }
     },
     {
      "slug": "prion-disease-research-co-op",
@@ -125,7 +139,14 @@ const RECAP_2026 = {
      "views": 663,
      "likes": 311,
      "instagram": "https://www.instagram.com/p/Dd-k5bEjDzK/",
-     "blurb": "Inspired by her grandfather’s Parkinson’s, Sofi Gandsas spent her co-op at Massachusetts General Hospital helping run three studies of the rare, fatal prion disease."
+     "blurb": "Inspired by her grandfather’s Parkinson’s, Sofi Gandsas spent her co-op at Massachusetts General Hospital helping run three studies of the rare, fatal prion disease.",
+     "layout": {
+      "preset": "Bottom Left Corner",
+      "focus": [
+       0.62,
+       0.5
+      ]
+     }
     }
    ]
   },
@@ -143,7 +164,14 @@ const RECAP_2026 = {
      "date": "2026-07-15",
      "views": 1725,
      "likes": null,
-     "blurb": "Graduate Brian Gellman opens his pitch for the Nook toothbrush holder with an unpleasant science lesson about what ends up on your toothbrush."
+     "blurb": "Graduate Brian Gellman opens his pitch for the Nook toothbrush holder with an unpleasant science lesson about what ends up on your toothbrush.",
+     "layout": {
+      "preset": "Top Right Corner",
+      "focus": [
+       0.62,
+       0.5
+      ]
+     }
     },
     {
      "slug": "honey-pre-workout-code-nutra",
@@ -237,7 +265,11 @@ const RECAP_2026 = {
      "date": "2026-10-27",
      "views": 1091,
      "likes": null,
-     "blurb": "Alan McKim started Clean Harbors in 1980 with one truck and $350. In October the new entrepreneur-in-residence told how it became a multi-billion-dollar company."
+     "blurb": "Alan McKim started Clean Harbors in 1980 with one truck and $350. In October the new entrepreneur-in-residence told how it became a multi-billion-dollar company.",
+     "layout": {
+      "preset": "Bottom",
+      "bg": "blur"
+     }
     },
     {
      "slug": "ai-scribe-for-ems-hackathon",
@@ -398,7 +430,8 @@ const RECAP_2026 = {
      "likes": null,
      "blurb": "Chatbots are leaving fingerprints on human language. Three Northeastern experts looked at how AI is changing word choice, sentences and conversation.",
      "layout": {
-      "preset": "Bottom"
+      "preset": "Bottom",
+      "bg": "blur"
      }
     },
     {
@@ -419,7 +452,11 @@ const RECAP_2026 = {
      "date": "2026-09-01",
      "views": 850,
      "likes": null,
-     "blurb": "Arts and design professors built an AI “mediator” that summarizes live discussions, so classes in Boston and Oakland could work as one room."
+     "blurb": "Arts and design professors built an AI “mediator” that summarizes live discussions, so classes in Boston and Oakland could work as one room.",
+     "layout": {
+      "preset": "Bottom",
+      "bg": "blur"
+     }
     },
     {
      "slug": "open-claw-ai-assistant",
@@ -469,7 +506,11 @@ const RECAP_2026 = {
      "date": "2026-06-08",
      "views": 3947,
      "likes": null,
-     "blurb": "Anthropic, OpenAI and SpaceX all moved toward going public in June. Together they were expected to command valuations rarely seen in public markets."
+     "blurb": "Anthropic, OpenAI and SpaceX all moved toward going public in June. Together they were expected to command valuations rarely seen in public markets.",
+     "layout": {
+      "preset": "Bottom",
+      "bg": "blur"
+     }
     },
     {
      "slug": "nvidia-northeastern-6g-supercomputer",
@@ -517,7 +558,11 @@ const RECAP_2026 = {
      "date": "2026-11-16",
      "views": 470,
      "likes": null,
-     "blurb": "Northeastern University London was named University of the Year at the 2026 Multicultural Apprenticeship Awards, ahead of seven other finalists."
+     "blurb": "Northeastern University London was named University of the Year at the 2026 Multicultural Apprenticeship Awards, ahead of seven other finalists.",
+     "layout": {
+      "preset": "Bottom",
+      "bg": "blur"
+     }
     },
     {
      "slug": "seattle-flexlab-makerspace",
@@ -537,7 +582,11 @@ const RECAP_2026 = {
      "date": "2026-11-09",
      "views": 535,
      "likes": null,
-     "blurb": "Oakland marked its new four-year engineering and design degree in November with a pumpkin launch, the catapults built by students and judged by industry."
+     "blurb": "Oakland marked its new four-year engineering and design degree in November with a pumpkin launch, the catapults built by students and judged by industry.",
+     "layout": {
+      "preset": "Bottom",
+      "bg": "blur"
+     }
     },
     {
      "slug": "columbus-ave-new-dorm-groundbreaking",
@@ -547,7 +596,11 @@ const RECAP_2026 = {
      "date": "2026-02-03",
      "views": 4313,
      "likes": null,
-     "blurb": "Mayor Michelle Wu joined President Aoun in February to break ground on a 23-story residence hall at 840 Columbus Ave."
+     "blurb": "Mayor Michelle Wu joined President Aoun in February to break ground on a 23-story residence hall at 840 Columbus Ave.",
+     "layout": {
+      "preset": "Bottom",
+      "bg": "blur"
+     }
     },
     {
      "slug": "eight-oakland-students-full-scholarship",
@@ -557,7 +610,11 @@ const RECAP_2026 = {
      "date": "2026-08-31",
      "views": 4587,
      "likes": null,
-     "blurb": "Eight Oakland-area high school seniors won the Northeastern Oakland Opportunity Scholarship, which covers full tuition, housing, food and fees."
+     "blurb": "Eight Oakland-area high school seniors won the Northeastern Oakland Opportunity Scholarship, which covers full tuition, housing, food and fees.",
+     "layout": {
+      "preset": "Bottom",
+      "bg": "blur"
+     }
     },
     {
      "slug": "northeastern-enrollment-financial-aid-2026-27",
@@ -817,7 +874,14 @@ const RECAP_2026 = {
      "date": "2026-02-18",
      "views": 2780,
      "likes": null,
-     "blurb": "Kendall Coyne Schofield, Hayley Scamurra, Aerin Frankel and Gwyneth Philips anchored the U.S. women’s hockey team in February on its way to gold."
+     "blurb": "Kendall Coyne Schofield, Hayley Scamurra, Aerin Frankel and Gwyneth Philips anchored the U.S. women’s hockey team in February on its way to gold.",
+     "layout": {
+      "preset": "Bottom",
+      "focus": [
+       0.35,
+       0.5
+      ]
+     }
     },
     {
      "slug": "alessia-baechler-olympics-swiss-hockey",
@@ -827,7 +891,14 @@ const RECAP_2026 = {
      "date": "2026-02-05",
      "views": 1370,
      "likes": null,
-     "blurb": "Alessia Baechler was the only current Northeastern student at the Winter Olympics in February, playing defense for Switzerland in Milan."
+     "blurb": "Alessia Baechler was the only current Northeastern student at the Winter Olympics in February, playing defense for Switzerland in Milan.",
+     "layout": {
+      "preset": "Bottom",
+      "focus": [
+       0.33,
+       0.5
+      ]
+     }
     },
     {
      "slug": "frantzdy-pierrot-soccer-world-cup",
@@ -841,7 +912,10 @@ const RECAP_2026 = {
      "blurb": "Frantzdy Pierrot’s journey ran from Haiti to Northeastern to soccer fields around the world. In the summer he played for Haiti at the World Cup.",
      "layout": {
       "preset": "Bottom",
-      "bg": "blur"
+      "focus": [
+       0.58,
+       0.5
+      ]
      }
     },
     {
@@ -867,7 +941,10 @@ const RECAP_2026 = {
      "blurb": "Lola Satre Morales ran the 800 meters in 2:08.17 in March, a Guatemalan record. She set her sights on running for Guatemala at the Olympics, like her mother.",
      "layout": {
       "preset": "Bottom",
-      "bg": "blur"
+      "focus": [
+       0.28,
+       0.5
+      ]
      }
     },
     {
@@ -892,8 +969,11 @@ const RECAP_2026 = {
      "instagram": "https://www.instagram.com/p/DZ-aUsYjF4P/",
      "blurb": "Between semesters, Tim Milich biked 4,200 miles across the U.S. on the TransAmerica Trail, and found strangers ready to help him along the way.",
      "layout": {
-      "preset": "Bottom",
-      "bg": "blur"
+      "preset": "Top Left Corner",
+      "focus": [
+       0.46,
+       0.5
+      ]
      }
     },
     {
@@ -919,7 +999,10 @@ const RECAP_2026 = {
      "blurb": "The Huskies beat Minnesota in March to reach the Frozen Four, their fourth semifinal in six years. Their title run ended against Ohio State.",
      "layout": {
       "preset": "Bottom",
-      "bg": "blur"
+      "focus": [
+       0.42,
+       0.5
+      ]
      }
     },
     {
@@ -933,7 +1016,10 @@ const RECAP_2026 = {
      "blurb": "The Huskies won back-to-back conference titles for the first time and made consecutive NCAA Tournaments for the first time since 1972 and 1973.",
      "layout": {
       "preset": "Bottom",
-      "bg": "blur"
+      "focus": [
+       0.45,
+       0.5
+      ]
      }
     }
    ]
