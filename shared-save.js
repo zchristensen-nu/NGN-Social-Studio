@@ -5,27 +5,17 @@
 // changes; save per slide if that starts to happen.
 // Loaded after social.html's script, whose top-level names (file, boards, snapshot, makeFile…) it uses; social.html
 // calls it as self.Shared?.… because its own first render runs before this file loads.
-const SHARED_URL = ''; // the Apps Script web app URL; empty keeps everything in this browser, as before
+// The Apps Script web app (sheet-backend.gs); empty keeps everything in this browser, as before
+const SHARED_URL = 'https://script.google.com/macros/s/AKfycbzsUTrY7BeMEimtuMbZkNTuJ05-AKMSD8P5yVef5-HDaVAflK2QBOSn7WndTMzgcgeBRQ/exec';
 self.Shared = (() => {
   const off = { on: false, rows: [], open: async () => null, track() {} };
   const url = new URLSearchParams(location.search).get('shared') || SHARED_URL; // ?shared=<url> to test another backend
   if (!url || REVIEW) return off;
 
-  let pass = null, refused = false;
-  try { pass = localStorage.getItem('ngn-studio-pass'); } catch { /* private window */ }
   async function call(body) {
-    for (;;) {
-      if (!pass) {
-        if (refused) throw new Error('no passcode');
-        pass = prompt('Enter the team passcode to save posts for everyone. Cancel to keep edits in this browser only.');
-        if (!pass) { refused = true; throw new Error('no passcode'); }
-      }
-      const r = await fetch(url, { method: 'POST', body: JSON.stringify({ ...body, pass }) }).then((x) => x.json());
-      if (r.error === 'passcode') { pass = null; continue; }
-      if (r.error) throw new Error(r.error);
-      try { localStorage.setItem('ngn-studio-pass', pass); } catch { /* private window */ }
-      return r;
-    }
+    const r = await fetch(url, { method: 'POST', body: JSON.stringify(body) }).then((x) => x.json());
+    if (r.error) throw new Error(r.error);
+    return r;
   }
 
   // Photos: a story's photo is its URL on the site; an uploaded one goes to Drive once and is "drive:<id>" after that.
@@ -70,14 +60,29 @@ self.Shared = (() => {
     }));
     return JSON.stringify({ title: f.title, story: f.story, boards: out });
   }
+  // Saved text goes back into the page as HTML, and anyone with the web app's URL can write a row: keep only the
+  // text and the tags the editors make (bold, italic, line breaks), with no attributes.
+  const KEEP = new Set(['B', 'I', 'EM', 'STRONG', 'BR', 'DIV', 'P', 'SPAN']);
+  function clean(html) {
+    if (typeof html !== 'string') return '';
+    const body = new DOMParser().parseFromString(html, 'text/html').body;
+    const walk = (node) => [...node.childNodes].map((n) => {
+      if (n.nodeType === Node.TEXT_NODE) return escapeHtml(n.textContent);
+      if (n.nodeType !== Node.ELEMENT_NODE || n.tagName === 'SCRIPT' || n.tagName === 'STYLE') return '';
+      const tag = n.tagName.toLowerCase(), inner = walk(n);
+      return !KEEP.has(n.tagName) ? inner : tag === 'br' ? '<br>' : `<${tag}>${inner}</${tag}>`;
+    }).join('');
+    return walk(body);
+  }
   async function unpack(row) {
     const d = JSON.parse(row.data), photos = await Promise.all(d.boards.map((b) => media(b.photo).catch(() => null)));
     const posts = d.boards.map((b, i) => {
       const p = b.state?.preset;
       return { ...DEFAULT_POST, ...b, picks: undefined, tileFocus: undefined, photo: photos[i],
+        title: clean(b.title), para: clean(b.para), quote: clean(b.quote), attr: clean(b.attr),
         state: { ...DEFAULT_POST.state, ...b.state, preset: p ? layoutFor(p.v, p.h, p.w) : PRESETS[0] } };
     });
-    const f = makeFile(d.title, d.story, posts);
+    const f = makeFile(String(d.title || ''), d.story, posts);
     f.boards.forEach((b, i) => {
       const s = d.boards[i];
       if (s.picks) b.picks = s.picks.map((n) => f.boards[n] || null);
@@ -92,7 +97,7 @@ self.Shared = (() => {
       const { row } = await call({ action: 'get', key });
       return row ? await unpack(row) : null;
     } catch (err) {
-      if (err.message !== 'no passcode') say(`Couldn’t load the shared version: ${err.message}. Showing a fresh copy.`);
+      say(`Couldn’t load the shared version: ${err.message}. Showing a fresh copy.`);
       return null;
     }
   }
@@ -125,7 +130,7 @@ self.Shared = (() => {
         if (f === file && !$('saveMsg').textContent) say('Saved for everyone.');
       }
     } catch (err) {
-      if (err.message !== 'no passcode') say(`Couldn’t save for everyone: ${err.message}. Your edits are still here; they’ll save with your next change.`);
+      say(`Couldn’t save for everyone: ${err.message}. Your edits are still here; they’ll save with your next change.`);
     } finally { busy = false; }
   }
   addEventListener('visibilitychange', () => { if (document.hidden) flush(); });
@@ -145,7 +150,7 @@ self.Shared = (() => {
       g.active = Math.min(active, g.boards.length - 1);
       openFile(g);
       say('Updated with someone else’s changes.');
-    } catch { /* offline or no passcode: try again next time */ }
+    } catch { /* offline: try again next time */ }
   }, 5000);
 
   // The gallery lists what's saved: stories marked Edited, blank posts as their own tiles.

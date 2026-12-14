@@ -1,23 +1,25 @@
 // Shared saving for Social Studio: one Google Sheet row per post file, uploaded photos and videos in a Drive folder.
-// Setup (once): in the sheet, Extensions → Apps Script, paste this file, then Project Settings → Script properties →
-// add PASSCODE (the team's passcode). Deploy → New deployment → Web app, Execute as: Me, Who has access: Anyone.
+// Setup (once): a standalone Apps Script project (script.new) with this file; SHEET_ID is the sheet's ID from its URL.
+// Deploy → New deployment → Web app, Execute as: Me, Who has access: Anyone.
+// ponytail: no passcode. Anyone who finds the URL in the studio's public code can write posts and upload to the
+// media folder; add a passcode check here if that ever happens.
 // Paste the web app URL into SHARED_URL in shared-save.js.
-// Every request is a POST of JSON text: { pass, action, ...args }. Answers are JSON; { error } on failure.
+// Every request is a POST of JSON text: { action, ...args }. Answers are JSON; { error } on failure.
+const SHEET_ID = '1oLqLRnfSF8a4bx95eUt71XBAigK0zpRpQV2U-s2rUro'; // "Social Studio shared saves", in Zach Christensen's Drive
 const CHUNK = 45000; // a cell holds 50,000 characters; a file's data spills into the next columns
 
 function doPost(e) {
   let out;
   try {
     const p = JSON.parse(e.postData.contents);
-    const pass = PropertiesService.getScriptProperties().getProperty('PASSCODE');
-    out = pass && p.pass === pass ? ACTIONS[p.action](p) : { error: 'passcode' };
+    out = ACTIONS[p.action](p);
   } catch (err) { out = { error: String(err && err.message || err) }; }
   return ContentService.createTextOutput(JSON.stringify(out)).setMimeType(ContentService.MimeType.JSON);
 }
 
 // Columns: key | title | story | updated | thumb | data, data, …
 function sheet() {
-  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const ss = SpreadsheetApp.openById(SHEET_ID);
   let sh = ss.getSheetByName('Posts');
   if (!sh) {
     sh = ss.insertSheet('Posts');
@@ -68,7 +70,7 @@ const ACTIONS = {
     const blob = Utilities.newBlob(Utilities.base64Decode(p.data), p.type, p.name || 'media');
     return { id: folder().createFile(blob).getId() };
   },
-  // Only files in the studio's own folder: the passcode must not open the rest of the owner's Drive.
+  // Only files in the studio's own folder: the web app must not open the rest of the owner's Drive.
   media(p) {
     const file = DriveApp.getFileById(p.id), home = folder().getId();
     let inside = false;
