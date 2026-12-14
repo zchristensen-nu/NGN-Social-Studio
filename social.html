@@ -38,7 +38,7 @@ body[data-view="review"] main.workspace, body[data-view="review"] .gallery, body
 .picks button[aria-pressed="true"] img { opacity: 1; }
 .picks button[aria-pressed="true"] { outline: 2px solid var(--text); outline-offset: -2px; }
 .picks b { position: absolute; left: 3px; top: 3px; min-width: 16px; padding: 0 4px; border-radius: 8px; background: #d41b2c; color: #fff; font: 600 11px/16px Inter, sans-serif; text-align: center; }
-/* 2026 Review (social.html?2026): seven carousels, each a strip of its cover and ten stories with their numbers underneath */
+/* 2026 Review (social.html?2026): eight carousels, each a strip of its cover and ten stories with their numbers underneath */
 body[data-view="recap"] main.workspace, body[data-view="recap"] .gallery, body:not([data-view="recap"]) .recap { display: none !important; }
 body[data-view="recap"] .top-actions .btn { display: none; }
 .recap { min-height: 0; overflow-y: auto; padding: 32px 40px 72px; }
@@ -256,7 +256,7 @@ body[data-view="gallery"] .top-actions .btn { display: none; }
 </section>
 
 <section class="recap" id="recap" aria-label="2026 Review">
-  <div class="recap-head"><h1>2026 at Northeastern</h1><p id="recapStatus">Loading the seven carousels…</p></div>
+  <div class="recap-head"><h1>2026 at Northeastern</h1><p id="recapStatus">Loading the eight carousels…</p></div>
   <div id="recapCats"></div>
 </section>
 
@@ -1697,7 +1697,7 @@ $('reviewExport').addEventListener('click', () => {
 });
 $('reviewOverlay').addEventListener('change', (e) => $('review').classList.toggle('overlay', e.target.checked));
 
-// 2026 Review (social.html?2026): the seven year-end carousels listed in review-2026/data.js. Each strip is the cover
+// 2026 Review (social.html?2026): the eight year-end carousels listed in review-2026/data.js. Each strip is the cover
 // and the category's selected stories, with the publish date, page views and (once added) Instagram likes under
 // each slide. Opening one builds it as a file: cover, a post per story with its paragraph on, and the end slide.
 const recap = { stories: new Map() }; // slug -> the story from the site (photo, blurb)
@@ -1806,7 +1806,8 @@ async function openRecap(cat, slide, el) {
         let auto = img ? await AutoLayout.analyze(img).then((an) => autoPost(chooseLayout(an, img, title, para)), () => ({})) : {};
         // A layout set by hand in data.js (after looking at the slide) wins over the automatic one: { preset, focus: [x, y], zoom }.
         if (img && s.layout) { const L = s.layout, focus = L.focus ? { x: L.focus[0], y: L.focus[1] } : auto.focus || DEFAULT_POST.focus, preset = PRESETS.find((q) => q.name === L.preset);
-          auto = { ...(preset ? autoPost({ preset, focus }) : auto), focus, zoom: L.zoom || 100 }; }
+          auto = { ...(preset ? autoPost({ preset, focus }) : auto), focus, zoom: L.zoom || 100 };
+          if (L.bg) auto.state = { ...auto.state, bg: L.bg }; } // bg: 'blur' shows the whole photo over a blurred copy, for subjects too wide to crop
         posts.push({ ...DEFAULT_POST, kind: 'social', photo: img, title, para, slug: s.slug, ...auto,
           state: { ...(auto.state || DEFAULT_POST.state), para: para ? 'on' : 'off' } });
       }

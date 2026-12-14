@@ -1,8 +1,9 @@
-// The seven 2026 carousels, ten stories each: the five the editors selected for the carousel ("2026 recap stories", Dec. 2026),
+// The eight 2026 carousels, ten stories each: the five the editors selected for the carousel ("2026 recap stories", Dec. 2026),
 // then their "more stories for website" picks, then the most-read 2026 stories in the category not already used.
 // headline: the cover's headline (Mosaic and Grid covers); name is the category, used for the tab and the older covers.
 // title and blurb: the slide's heading and paragraph, written for the recap (looking back); original is the story's own headline.
-// layout: a text position (and optionally photo focus) set by hand where the automatic layout covered the subject.
+// layout: a text position (and optionally photo focus, or bg: "blur" for the whole photo over a blurred copy) set by hand where the automatic layout covered the subject.
+// instagram: the post the editors picked the story from (its likes in likes); the slide uses the story’s own photo.
 // views: Parse.ly page views for the story. likes: Instagram likes for its post, null until the Instagram audit is added.
 const RECAP_2026 = {
  "views": "Parse.ly page views, Jan. 1 to Dec. 9, 2026",
@@ -15,14 +16,14 @@ const RECAP_2026 = {
    "headline": "The co-ops that defined 2026",
    "stories": [
     {
-     "slug": "applications-surge-2026",
-     "link": "https://news.northeastern.edu/2026/02/24/applications-surge-2026/",
-     "title": "Co-op and global campuses drew a surge of applicants",
-     "original": "Northeastern’s co-ops, global network are biggest draws for applicants",
-     "date": "2026-02-24",
-     "views": 4616,
+     "slug": "larkin-street-youth-theater-psychology",
+     "link": "https://news.northeastern.edu/2026/10/02/larkin-street-youth-theater-psychology/",
+     "title": "She brought theater and psychology to homeless youth",
+     "original": "The student combining theater and psychology to support homeless youth",
+     "date": "2026-10-02",
+     "views": 713,
      "likes": null,
-     "blurb": "Applications surged again in February. Students and parents pointed to co-op, career outcomes and the global campus network as the draw."
+     "blurb": "Rachel Oppong compared two cities’ homelessness crises, from her social work co-op at Boston’s Pine Street Inn to the arts with homeless youth in the Bay Area."
     },
     {
      "slug": "scottish-parliament-co-op",
@@ -82,14 +83,18 @@ const RECAP_2026 = {
      "blurb": "Architecture student Pearl Brandow spent her co-op at Olson Kundig in Seattle, building 3D models and printing miniature versions of the firm’s buildings."
     },
     {
-     "slug": "sea-tac-airport-ai-chatbot",
-     "link": "https://news.northeastern.edu/2026/12/08/sea-tac-airport-ai-chatbot/",
-     "title": "Students built an AI chatbot to ease airport congestion",
-     "original": "A student-designed AI chatbot could mitigate airport runway congestion",
-     "date": "2026-12-08",
-     "views": 75,
+     "slug": "african-wildlife-conservation-student-co-op-malawi",
+     "link": "https://news.northeastern.edu/2026/02/16/african-wildlife-conservation-student-co-op-malawi/",
+     "title": "A co-op brought him face to face with a lioness",
+     "original": "Co-op brings student up close and personal with a lioness",
+     "date": "2026-02-16",
+     "views": 440,
      "likes": null,
-     "blurb": "Seattle students built a prototype AI chatbot for Sea-Tac airport. It turns runway data such as taxi times and gate availability into answers in seconds."
+     "blurb": "Ryan Sewell spent his co-op protecting Malawi’s wildlife with Lilongwe Wildlife Trust. One night he helped examine a tranquilized lion in Liwonde National Park.",
+     "layout": {
+      "preset": "Bottom",
+      "bg": "blur"
+     }
     },
     {
      "slug": "ship-hull-cleaning-robot-co-op",
@@ -112,14 +117,15 @@ const RECAP_2026 = {
      "blurb": "Ray Shurtleff had just started a co-op at the National Archives in 1963. At 21, he ended up working on the Warren Commission’s investigation."
     },
     {
-     "slug": "piraeus-bank-co-op-greece",
-     "link": "https://news.northeastern.edu/2026/05/15/piraeus-bank-co-op-greece/",
-     "title": "A co-op made smart moves at a Greek bank",
-     "original": "This co-op made some smart moves at a Greek bank",
-     "date": "2026-05-15",
-     "views": 922,
-     "likes": null,
-     "blurb": "On co-op at Piraeus Bank in Greece, Rowan Frew warned of a risky international loan and made a small profit betting on currency."
+     "slug": "prion-disease-research-co-op",
+     "link": "https://news.northeastern.edu/2026/09/28/prion-disease-research-co-op/",
+     "title": "A grandfather’s struggle led her to a co-op studying prion disease",
+     "original": "Grandfather’s struggle leads student to a co-op studying prion disease",
+     "date": "2026-09-28",
+     "views": 663,
+     "likes": 311,
+     "instagram": "https://www.instagram.com/p/Dd-k5bEjDzK/",
+     "blurb": "Inspired by her grandfather’s Parkinson’s, Sofi Gandsas spent her co-op at Massachusetts General Hospital helping run three studies of the rare, fatal prion disease."
     }
    ]
   },
@@ -193,7 +199,11 @@ const RECAP_2026 = {
      "date": "2026-08-12",
      "views": 2233,
      "likes": null,
-     "blurb": "The Women Who Empower Innovator Awards named 34 recipients in August. In six years the awards have invested more than $2.3 million in ventures."
+     "blurb": "The Women Who Empower Innovator Awards named 34 recipients in August. In six years the awards have invested more than $2.3 million in ventures.",
+     "layout": {
+      "preset": "Bottom",
+      "bg": "blur"
+     }
     },
     {
      "slug": "entrepreneur-tips-advice-from-graduates",
@@ -203,7 +213,11 @@ const RECAP_2026 = {
      "date": "2026-08-25",
      "views": 1482,
      "likes": null,
-     "blurb": "At a leadership retreat in August, alumni founders traded lessons from ventures that ranged from growing vegetable greens to growing audiences."
+     "blurb": "At a leadership retreat in August, alumni founders traded lessons from ventures that ranged from growing vegetable greens to growing audiences.",
+     "layout": {
+      "preset": "Bottom",
+      "bg": "blur"
+     }
     },
     {
      "slug": "nouf-alawadhi-coya-jewelry",
@@ -257,14 +271,14 @@ const RECAP_2026 = {
      "blurb": "A January study examined the chemicals released as crumb rubber decays. The recycled-tire fill is used in many artificial turf fields."
     },
     {
-     "slug": "string-theory-neuron-connections",
-     "link": "https://news.northeastern.edu/2026/01/07/string-theory-neuron-connections/",
-     "title": "String theory solved a mystery of the brain’s wiring",
-     "original": "How string theory helped solve a mystery of the brain’s architecture",
-     "date": "2026-01-07",
-     "views": 5653,
+     "slug": "newborn-brain-scans-research",
+     "link": "https://news.northeastern.edu/2026/11/25/newborn-brain-scans-research/",
+     "title": "“BEANIE babies” helped explain infant brains",
+     "original": "The littlest and cutest research subjects help explain infant brains",
+     "date": "2026-11-25",
+     "views": 580,
      "likes": null,
-     "blurb": "Network scientists borrowed the math of string theory to solve a long-standing mystery about how the brain’s neurons are wired together."
+     "blurb": "Getting a newborn to sleep is hard enough. Northeastern researchers had to do it inside an MRI, for the BEANIE study of mothers and their babies."
     },
     {
      "slug": "how-to-speak-whale",
@@ -277,14 +291,14 @@ const RECAP_2026 = {
      "blurb": "Northeastern London physicist Giovanni Petri joined Project CETI off Dominica, pairing sperm whale clicks with dive data to see whether AI can decode them."
     },
     {
-     "slug": "complex-networks-physics-honor",
-     "link": "https://news.northeastern.edu/2026/01/15/complex-networks-physics-honor/",
-     "title": "Europe’s physicists honored a pioneer of epidemic modeling",
-     "original": "He’s been knighted by Italy, and now has another feather in his cap",
-     "date": "2026-01-15",
-     "views": 458,
+     "slug": "mira-fertility-tracker-security-flaws",
+     "link": "https://news.northeastern.edu/2026/11/03/mira-fertility-tracker-security-flaws/",
+     "title": "Students found a fertility tracker could be hacked",
+     "original": "Female fertility trackers can be hacked, Northeastern students found",
+     "date": "2026-11-03",
+     "views": 521,
      "likes": null,
-     "blurb": "The European Physical Society honored Alessandro Vespignani in January for the physics behind models of how diseases such as COVID-19 and Ebola spread."
+     "blurb": "Graduate students at the Archimedes Center found security flaws in the popular Mira fertility tracker. The maker updated its service in response."
     },
     {
      "slug": "new-england-clams-decline-research",
@@ -317,34 +331,34 @@ const RECAP_2026 = {
      "blurb": "Scientists captured the first detailed footage of a sperm whale birth and found that whales outside the family helped, a behavior rare outside humans."
     },
     {
-     "slug": "gratitude-expression-research",
-     "link": "https://news.northeastern.edu/2026/09/02/gratitude-expression-research/",
-     "title": "It matters who hears you say “thank you”",
-     "original": "Who hears you say “thank you”? It matters more than you might think",
-     "date": "2026-09-02",
-     "views": 3709,
+     "slug": "solid-state-battery-research-award",
+     "link": "https://news.northeastern.edu/2026/10/29/solid-state-battery-research-award/",
+     "title": "A professor set out to build a better battery",
+     "original": "Northeastern professor builds a better battery, wins acclaim.",
+     "date": "2026-10-29",
+     "views": 617,
      "likes": null,
-     "blurb": "Northeastern researchers found that people who watch someone say “thank you” become more willing to work with that person themselves."
+     "blurb": "News of battery fires drove professor Hongli “Julie” Zhu. Her lab worked on solid-state batteries that last longer and are safer, and won her acclaim."
     },
     {
-     "slug": "intrinsic-motivation-at-work-burnout-research",
-     "link": "https://news.northeastern.edu/2026/03/18/intrinsic-motivation-at-work-burnout-research/",
-     "title": "Motivated employees were handed more work",
-     "original": "Motivated employees get tasked with more work, study finds",
-     "date": "2026-03-18",
-     "views": 3629,
+     "slug": "virtual-reality-game-emotions",
+     "link": "https://news.northeastern.edu/2026/07/03/virtual-reality-game-emotions/",
+     "title": "A VR game read players’ emotions",
+     "original": "Rekindle ignites player emotions for next-level VR immersion",
+     "date": "2026-07-03",
+     "views": 624,
      "likes": null,
-     "blurb": "Managers hand more work to the employees they see as most motivated, assuming they will enjoy it, Northeastern research found in March."
+     "blurb": "A Ph.D. student designed Rekindle, a virtual reality game that tracked players’ emotions, in hopes of building empathy for marginalized communities."
     },
     {
-     "slug": "meditation-benefits-mindfulness",
-     "link": "https://news.northeastern.edu/2026/09/01/meditation-benefits-mindfulness/",
-     "title": "Five insights about where your attention goes",
-     "original": "Where did your attention go? Five insights about changing your mind",
-     "date": "2026-09-01",
-     "views": 2958,
+     "slug": "morphogenesis-limb-growth-math-music",
+     "link": "https://news.northeastern.edu/2026/05/05/morphogenesis-limb-growth-math-music/",
+     "title": "Students turned a growing limb into music",
+     "original": "What if you could hear how a limb grows? With this project you can",
+     "date": "2026-05-05",
+     "views": 608,
      "likes": null,
-     "blurb": "Northeastern experts shared five insights into what happens when you slow down, and how meditation can change the way everyday life feels."
+     "blurb": "In May, students and faculty turned morphogenesis, the process that shapes a growing limb, into music anyone could listen to."
     }
    ]
   },
@@ -657,16 +671,6 @@ const RECAP_2026 = {
      "blurb": "Proponents said peptides could slow aging and cure a range of ailments. Northeastern scientists warned that the claims had outpaced the evidence."
     },
     {
-     "slug": "newborn-brain-scans-research",
-     "link": "https://news.northeastern.edu/2026/11/25/newborn-brain-scans-research/",
-     "title": "The littlest research subjects helped explain infant brains",
-     "original": "The littlest and cutest research subjects help explain infant brains",
-     "date": "2026-11-25",
-     "views": 580,
-     "likes": null,
-     "blurb": "The BEANIE study follows women in late pregnancy, then scans their newborns’ brains at two to four weeks old while the babies sleep."
-    },
-    {
      "slug": "pfas-hypertension-pregnancy",
      "link": "https://news.northeastern.edu/2026/10/06/pfas-hypertension-pregnancy/",
      "title": "Forever chemicals were linked to high blood pressure in pregnancy",
@@ -725,14 +729,15 @@ const RECAP_2026 = {
      "blurb": "Katie Karmelek helps run a marketplace for medical device components, the Amazon of that world. She credits her three co-ops for getting her there."
     },
     {
-     "slug": "olympic-hockey-team-graduates-gold-2026",
-     "link": "https://news.northeastern.edu/2026/02/19/olympic-hockey-team-graduates-gold-2026/",
-     "title": "Four Huskies won Olympic gold with Team USA",
-     "original": "Husky pride shines as four Northeastern grads on Team USA win Olympic gold",
-     "date": "2026-02-19",
-     "views": 3460,
-     "likes": null,
-     "blurb": "Four Northeastern graduates won Olympic gold with the U.S. women’s hockey team in February as fans watched from the Curry Student Center."
+     "slug": "ceo-yik-yak-social-media",
+     "link": "https://news.northeastern.edu/2026/05/26/ceo-yik-yak-social-media/",
+     "title": "A Yik Yak fan became its CEO",
+     "original": "Social media can be toxic. Yik Yak’s CEO says it doesn’t have to be.",
+     "date": "2026-05-26",
+     "views": 1185,
+     "likes": 475,
+     "instagram": "https://www.instagram.com/p/DY5Cv9hFO7U/",
+     "blurb": "Kyle Venn was inspired by Yik Yak as a computer science student. In May, as its new CEO, he set out to protect “one of the last good social platforms.”"
     },
     {
      "slug": "sophie-feriani-musician-london",
@@ -765,21 +770,15 @@ const RECAP_2026 = {
      "blurb": "A year out of Northeastern and its ROTC program, Army Lt. Norman Katz was a communications officer in the Kennedy White House during the Cuban Missile Crisis."
     },
     {
-     "slug": "schwarzman-scholars-2026",
-     "link": "https://news.northeastern.edu/2026/03/27/schwarzman-scholars-2026/",
-     "title": "Two grads were named Schwarzman Scholars",
-     "original": "These globe-trotting grads will study in China as Schwarzman Scholars",
-     "date": "2026-03-27",
-     "views": 1071,
-     "likes": null,
-     "blurb": "Graduates Su Cizem and Debbie Madueke were named Schwarzman Scholars, a fellowship based at Tsinghua University in Beijing.",
-     "layout": {
-      "preset": "Bottom",
-      "focus": [
-       0.3,
-       0.5
-      ]
-     }
+     "slug": "marketing-career-path-oura-vp",
+     "link": "https://news.northeastern.edu/2026/06/01/marketing-career-path-oura-vp/",
+     "title": "An architecture grad designed her way to VP at Oura",
+     "original": "Northeastern grad architected career to become marketing VP at Oura",
+     "date": "2026-06-01",
+     "views": 933,
+     "likes": 216,
+     "instagram": "https://www.instagram.com/p/DZk7i-TkxQz/",
+     "blurb": "Lindsey Belknap studied architecture at Northeastern. She took its lessons into marketing and rose to vice president of marketing at Oura."
     },
     {
      "slug": "peabody-essex-museum-cfo",
@@ -792,14 +791,150 @@ const RECAP_2026 = {
      "blurb": "Daniel Draper, once an elementary school music teacher, became chief financial officer of the Peabody Essex Museum in Salem."
     },
     {
-     "slug": "ai-career-amazon-graduate",
-     "link": "https://news.northeastern.edu/2026/07/22/ai-career-amazon-graduate/",
-     "title": "A childhood tinkerer now builds AI at Amazon",
-     "original": "Northeastern graduate finds success and comfort in computer codes",
-     "date": "2026-07-22",
-     "views": 725,
+     "slug": "vallabhi-singh-the-almost-era-northeastern",
+     "link": "https://news.northeastern.edu/2026/07/24/vallabhi-singh-the-almost-era-northeastern/",
+     "title": "A grad embraced “the almost era”",
+     "original": "The host with the most – from roundtables, to podcasts, to meals",
+     "date": "2026-07-24",
+     "views": 510,
+     "likes": 232,
+     "instagram": "https://www.instagram.com/p/DblKckdkxEm/",
+     "blurb": "Instead of fearing uncertainty, graduate Vallabhi Singh leaned into it, launching “The Almost Era,” a podcast about the pivots in her life and her friends’."
+    }
+   ]
+  },
+  {
+   "key": "sports",
+   "name": "Sports",
+   "para": "From Olympic ice to the World Cup, ten Husky moments from the year.",
+   "headline": "The Husky moments of 2026",
+   "stories": [
+    {
+     "slug": "northeastern-womens-ice-hockey-2026-olympic-gold",
+     "link": "https://news.northeastern.edu/2026/02/18/northeastern-womens-ice-hockey-2026-olympic-gold/",
+     "title": "Four Huskies led Team USA to Olympic gold",
+     "original": "Four Northeastern hockey graduates lead US to Olympic gold medal game",
+     "date": "2026-02-18",
+     "views": 2780,
      "likes": null,
-     "blurb": "At 12, Surya Sai Brahmendra Ramoju took apart his brother’s computer to see how it worked. He now builds AI at Amazon in Boston."
+     "blurb": "Kendall Coyne Schofield, Hayley Scamurra, Aerin Frankel and Gwyneth Philips anchored the U.S. women’s hockey team in February on its way to gold."
+    },
+    {
+     "slug": "alessia-baechler-olympics-swiss-hockey",
+     "link": "https://news.northeastern.edu/2026/02/05/alessia-baechler-olympics-swiss-hockey/",
+     "title": "A first-year Husky skated for Switzerland at the Olympics",
+     "original": "First-year student Alessia Baechler takes to Olympic ice",
+     "date": "2026-02-05",
+     "views": 1370,
+     "likes": null,
+     "blurb": "Alessia Baechler was the only current Northeastern student at the Winter Olympics in February, playing defense for Switzerland in Milan."
+    },
+    {
+     "slug": "frantzdy-pierrot-soccer-world-cup",
+     "link": "https://news.northeastern.edu/2026/08/03/frantzdy-pierrot-soccer-world-cup/",
+     "title": "A former Husky played for Haiti at the World Cup",
+     "original": "Northeastern helped launch this World Cup star for Haiti",
+     "date": "2026-08-03",
+     "views": 622,
+     "likes": 676,
+     "instagram": "https://www.instagram.com/p/DboLxZ-HA9q/",
+     "blurb": "Frantzdy Pierrot’s journey ran from Haiti to Northeastern to soccer fields around the world. In the summer he played for Haiti at the World Cup.",
+     "layout": {
+      "preset": "Bottom",
+      "bg": "blur"
+     }
+    },
+    {
+     "slug": "nu-student-world-cup",
+     "link": "https://news.northeastern.edu/2026/07/17/nu-student-world-cup/",
+     "title": "A photography class landed him at the World Cup",
+     "original": "This Northeastern student worked for FIFA at the World Cup",
+     "date": "2026-07-17",
+     "views": 246,
+     "likes": 327,
+     "instagram": "https://www.instagram.com/p/DbKNs7tDlIz/",
+     "blurb": "An elective photography class helped computer science major Nicolas Dominguez land an internship filming fans and players at the World Cup in Boston."
+    },
+    {
+     "slug": "800-meter-record-northeastern",
+     "link": "https://news.northeastern.edu/2026/07/14/800-meter-record-northeastern/",
+     "title": "She broke a Guatemalan record that had stood since 2001",
+     "original": "Track star sets Guatemalan running record, aims for Olympics",
+     "date": "2026-07-14",
+     "views": 1504,
+     "likes": 448,
+     "instagram": "https://www.instagram.com/p/DazFS7ejp7a/",
+     "blurb": "Lola Satre Morales ran the 800 meters in 2:08.17 in March, a Guatemalan record. She set her sights on running for Guatemala at the Olympics, like her mother.",
+     "layout": {
+      "preset": "Bottom",
+      "bg": "blur"
+     }
+    },
+    {
+     "slug": "cam-schlittler-stats-all-star-roster",
+     "link": "https://news.northeastern.edu/2026/07/13/cam-schlittler-stats-all-star-roster/",
+     "title": "Cam Schlittler made the All-Star team",
+     "original": "Former Northeastern Husky makes MLB All-Star roster as a top pitcher",
+     "date": "2026-07-13",
+     "views": 781,
+     "likes": 498,
+     "instagram": "https://www.instagram.com/p/DavkCprEUQY/",
+     "blurb": "In July, midway through his second season with the Yankees, the former Husky was among baseball’s pitching leaders and earned a spot on the All-Star roster."
+    },
+    {
+     "slug": "transamerica-trail-biking-across-america",
+     "link": "https://news.northeastern.edu/2026/06/23/transamerica-trail-biking-across-america/",
+     "title": "4,200 miles by bike, on the kindness of strangers",
+     "original": "What a 4,200-mile bike trek across US taught this NU student",
+     "date": "2026-06-23",
+     "views": 1173,
+     "likes": 326,
+     "instagram": "https://www.instagram.com/p/DZ-aUsYjF4P/",
+     "blurb": "Between semesters, Tim Milich biked 4,200 miles across the U.S. on the TransAmerica Trail, and found strangers ready to help him along the way.",
+     "layout": {
+      "preset": "Bottom",
+      "bg": "blur"
+     }
+    },
+    {
+     "slug": "northeastern-runner-ajay-haridasse-boston-marathon",
+     "link": "https://news.northeastern.edu/2026/04/24/northeastern-runner-ajay-haridasse-boston-marathon/",
+     "title": "Two strangers helped him to the marathon finish",
+     "original": "Northeastern runner reflects on his viral marathon moment",
+     "date": "2026-04-24",
+     "views": 3652,
+     "likes": 2911,
+     "instagram": "https://www.instagram.com/p/DXhuvztGp0F/",
+     "blurb": "Ajay Haridasse collapsed yards from the Boston Marathon finish in April. Two runners helped him across, and two days later he was back at his co-op."
+    },
+    {
+     "slug": "northeastern-womens-ice-hockey-frozen-four-2026",
+     "link": "https://news.northeastern.edu/2026/03/16/northeastern-womens-ice-hockey-frozen-four-2026/",
+     "title": "Women’s hockey reached the Frozen Four",
+     "original": "Northeastern women’s ice hockey team advances to Frozen Four",
+     "date": "2026-03-16",
+     "views": 692,
+     "likes": 1026,
+     "instagram": "https://www.instagram.com/p/DV_QI41DDyX/",
+     "blurb": "The Huskies beat Minnesota in March to reach the Frozen Four, their fourth semifinal in six years. Their title run ended against Ohio State.",
+     "layout": {
+      "preset": "Bottom",
+      "bg": "blur"
+     }
+    },
+    {
+     "slug": "huskies-ncaa-baseball-tournament-2026",
+     "link": "https://news.northeastern.edu/2026/06/01/huskies-ncaa-baseball-tournament-2026/",
+     "title": "Baseball capped a historic season",
+     "original": "Thrilling Northeastern baseball season comes to a close",
+     "date": "2026-06-01",
+     "views": 1133,
+     "likes": null,
+     "blurb": "The Huskies won back-to-back conference titles for the first time and made consecutive NCAA Tournaments for the first time since 1972 and 1973.",
+     "layout": {
+      "preset": "Bottom",
+      "bg": "blur"
+     }
     }
    ]
   }
