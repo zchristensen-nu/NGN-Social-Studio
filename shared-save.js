@@ -58,7 +58,7 @@ self.Shared = (() => {
         tileFocus: b.tileFocus && [...b.tileFocus].map(([k, v]) => [f.boards.indexOf(k), v]),
       };
     }));
-    return JSON.stringify({ title: f.title, story: f.story, boards: out });
+    return JSON.stringify({ title: f.title, story: f.story, marksTyped: true, boards: out });
   }
   // Saved text goes back into the page as HTML, and anyone with the web app's URL can write a row: keep only the
   // text and the tags the editors make (bold, italic, line breaks), with no attributes.
@@ -79,6 +79,11 @@ self.Shared = (() => {
     // A 2026 slide saved before its photo arrived has none; its story still says which photo it is.
     const refs = d.boards.map((b) => b.photo || (b.slug && recap.stories.get(b.slug)?.src) || null);
     const photos = await Promise.all(refs.map((ref) => media(ref).catch(() => null)));
+    // Quote slides used to get their marks when drawn; older saves have none in the text.
+    if (!d.marksTyped) for (const b of d.boards) if (b.kind === 'quote' && b.quote) {
+      const t = b.quote.replace(/<[^>]*>/g, '').trim();
+      b.quote = `${t.startsWith('“') ? '' : '“'}${b.quote}${t.endsWith('”') ? '' : '”'}`;
+    }
     const posts = d.boards.map((b, i) => {
       const p = b.state?.preset;
       return { ...DEFAULT_POST, ...b, picks: undefined, tileFocus: undefined, photo: photos[i], photoSrc: refs[i],

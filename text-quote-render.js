@@ -43,13 +43,6 @@ window.TextQuoteCard = (() => {
     if (out.length) { out[0].text = out[0].text.replace(/^\s+/, ''); out[out.length - 1].text = out[out.length - 1].text.replace(/\s+$/, ''); }
     return out.filter((r) => r.text);
   }
-  function quoteRuns(quoteEl) {
-    const runs = runsFrom(quoteEl);
-    if (!runs.length) return runs;
-    if (!/^\u201c/.test(runs[0].text)) runs[0].text = '\u201c' + runs[0].text;
-    if (!/\u201d$/.test(runs[runs.length - 1].text)) runs[runs.length - 1].text += '\u201d';
-    return runs;
-  }
 
   const fontFor = (r, size) => `${r.i ? 'italic ' : ''}${r.b ? 700 : 400} ${size}px ${FAMILY}`;
 
@@ -128,7 +121,7 @@ window.TextQuoteCard = (() => {
 
   function draw(ctx, quoteEl, attrEl, editing) {
     background(ctx);
-    const q = balance(ctx, quoteRuns(quoteEl), Q.size, Q.maxW);
+    const q = balance(ctx, runsFrom(quoteEl), Q.size, Q.maxW);
     const attr = runsFrom(attrEl);
     const a = attr.length ? balance(ctx, attr, A.size, A.maxW) : null;
     const qh = q.lines.length * Q.lh, ah = a ? GAP + a.lines.length * A.lh : 0;

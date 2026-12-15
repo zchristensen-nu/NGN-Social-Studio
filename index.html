@@ -59,8 +59,8 @@
     <section class="sec">
       <div class="sec-head"><h2 id="quoteLabel">Quote</h2><div class="toolbar"><button type="button" class="btn icon fmt" data-cmd="bold" title="Bold (⌘B)" aria-label="Bold"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12h9a4 4 0 0 1 0 8H7a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h7a4 4 0 0 1 0 8"/></svg></button>
           <button type="button" class="btn icon fmt" data-cmd="italic" title="Italic (⌘I)" aria-label="Italic"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 4h-9M14 20H5M15 4 9 20"/></svg></button></div></div>
-      <div class="editor" id="quote" contenteditable="true" role="textbox" aria-multiline="true" aria-labelledby="quoteLabel">Lethal execution is sometimes touted as a more humane method than, say, electrocution, but nothing about [Wednesday's] events strikes me as remotely humane.</div>
-      <p class="note">Curly quotation marks are added for you.</p>
+      <div class="editor" id="quote" contenteditable="true" role="textbox" aria-multiline="true" aria-labelledby="quoteLabel">“Lethal execution is sometimes touted as a more humane method than, say, electrocution, but nothing about [Wednesday's] events strikes me as remotely humane.”</div>
+      <p class="note">Type quotation marks where you want them; straight ones turn curly.</p>
     </section>
 
     <section class="sec">
@@ -142,14 +142,7 @@ function trimRuns(runs) {
   return out.filter((r) => r.text);
 }
 
-function quoteRuns() {
-  const runs = trimRuns(smarten(runsFrom(quoteEl)));
-  if (!runs.length) return runs;
-  const first = runs[0], last = runs[runs.length - 1];
-  if (!/^“/.test(first.text)) first.text = '“' + first.text;
-  if (!/”$/.test(last.text)) last.text += '”';
-  return runs;
-}
+const quoteRuns = () => trimRuns(smarten(runsFrom(quoteEl)));
 
 function attrRuns() {
   const runs = trimRuns(smarten(runsFrom(attrEl)));
@@ -424,7 +417,7 @@ Studio.init({ artHeight: H, artWidth: W, shortcuts: [
 Tour.init('quote-card', [
   { target: '.artboard', side: 'left', title: 'This is your card', body: 'Everything you change shows up here. Click the photo to center it on a face, or click the quote to edit the words right on the card.' },
   { target: '.drop', side: 'left', title: 'Add the photo', body: 'Choose a file, drag one onto the card, or paste with ⌘V. Use Zoom to crop in closer.' },
-  { target: '#quote', side: 'left', title: 'Type the quote', body: 'Curly quotation marks are added for you. Select words and click B or I to bold or italicize them.' },
+  { target: '#quote', side: 'left', title: 'Type the quote', body: 'Type quotation marks where you want them. Select words and click B or I to bold or italicize them.' },
   { target: '#attr', side: 'left', title: 'Say who said it', body: 'Italicize the name like the house style. The leading dash is added for you.' },
   { target: '#qSize', side: 'left', title: 'Long quote? Shrink it', body: 'If a message says the text runs past the margins, bring the sizes down here.' },
   { target: '#download', side: 'bottom', title: 'Export when it looks right', body: 'Export PNG saves a sharp 2× image. Copy puts it on your clipboard to paste into Slack.' },

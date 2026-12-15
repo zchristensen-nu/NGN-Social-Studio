@@ -300,7 +300,7 @@ body[data-view="gallery"] .top-actions .btn { display: none; }
       <div class="sec-head"><h2 id="tqQuoteLabel">Quote</h2><div class="toolbar"><button type="button" class="btn icon fmt" data-cmd="bold" title="Bold (⌘B)" aria-label="Bold"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12h9a4 4 0 0 1 0 8H7a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h7a4 4 0 0 1 0 8"/></svg></button>
           <button type="button" class="btn icon fmt" data-cmd="italic" title="Italic (⌘I)" aria-label="Italic"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 4h-9M14 20H5M15 4 9 20"/></svg></button></div></div>
       <div class="editor" id="tqQuote" contenteditable="true" role="textbox" aria-multiline="true" aria-labelledby="tqQuoteLabel"></div>
-      <p class="note">Curly quotation marks are added for you.</p>
+      <p class="note">Type quotation marks where you want them; straight ones turn curly.</p>
     </section>
     <section class="sec kind-quote">
       <div class="sec-head"><h2 id="tqAttrLabel">Attribution</h2><div class="toolbar"><button type="button" class="btn icon fmt" data-cmd="bold" title="Bold (⌘B)" aria-label="Bold"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12h9a4 4 0 0 1 0 8H7a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h7a4 4 0 0 1 0 8"/></svg></button>
@@ -1097,7 +1097,7 @@ function autoPost(choice) {
 
 const quotePost = (story, q) => ({
   ...DEFAULT_POST, kind: 'quote', story,
-  quote: q ? escapeHtml(q.quote) : 'Type the quote here.',
+  quote: q ? `“${escapeHtml(q.quote)}”` : '“Type the quote here.”',
   attr: q ? `<b>${escapeHtml(q.name)}${q.desc ? ',' : ''}</b>${q.desc ? ` ${escapeHtml(q.desc)}` : ''}` : '<b>Name,</b> title',
 });
 async function openStories(stories) {
