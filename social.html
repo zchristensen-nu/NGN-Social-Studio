@@ -955,7 +955,7 @@ async function buildStoryFile(st) {
   const quotes = content ? StoryQuotes.find(content.content.rendered, 3) : [];
   const auto = AUTO && img ? autoPost(chooseLayout(await AutoLayout.analyze(img), img, escapeHtml(st.title))) : {};
   const posts = [
-    { ...DEFAULT_POST, kind: 'social', photo: img, title: escapeHtml(st.title), para: escapeHtml(st.blurb || ''), slug: st.slug, ...auto }, // the blurb waits behind the Paragraph toggle
+    { ...DEFAULT_POST, kind: 'social', photo: img, photoSrc: st.src, title: escapeHtml(st.title), para: escapeHtml(st.blurb || ''), slug: st.slug, ...auto }, // the blurb waits behind the Paragraph toggle
     ...quotes.map((q) => quotePost(st.slug, q)),
     { ...DEFAULT_POST, kind: 'end', story: st.slug }, // the carousel's closing slide
   ];
@@ -1383,7 +1383,7 @@ async function newStoryPost() {
     const st = await fetchStory(link.trim()), img = st.src ? await loadImage(st.src, true).catch(() => null) : null;
     const title = escapeHtml(st.title), para = escapeHtml(st.blurb);
     const auto = img ? await AutoLayout.analyze(img).then((an) => autoPost(chooseLayout(an, img, title, para)), () => ({})) : {};
-    newBoards([{ ...blank, photo: img, title, para, slug: st.slug, ...auto, state: { ...(auto.state || DEFAULT_POST.state), para: para ? 'on' : 'off' } }]);
+    newBoards([{ ...blank, photo: img, photoSrc: st.src, title, para, slug: st.slug, ...auto, state: { ...(auto.state || DEFAULT_POST.state), para: para ? 'on' : 'off' } }]);
     say(img ? 'Added the story.' : 'Added the story. Its photo didn’t load, so add one.');
   } catch (err) { say(`Couldn’t add that story: ${err.message}.`); }
 }
@@ -1554,7 +1554,8 @@ $('copy').addEventListener('click', () => {
 // The Bottom layout's settings, applied without drawing (no artboard exists yet).
 Object.assign(state, { preset: PRESETS[0], logo: PRESETS[0].logo, align: PRESETS[0].align });
 [g0, g1] = ((p) => [{ x: p[0], y: p[1] }, { x: p[2], y: p[3] }])(GRAD_FOR[PRESETS[0].grad]);
-const DEFAULT_POST = { ...snapshot(), kind: 'social', photo: null, focus: { x: 0.5, y: 0.4 }, zoom: 100, slug: null, story: null };
+// photoSrc: where a story's photo comes from, kept even when it fails to load, so a shared save (shared-save.js) never drops it
+const DEFAULT_POST = { ...snapshot(), kind: 'social', photo: null, photoSrc: null, focus: { x: 0.5, y: 0.4 }, zoom: 100, slug: null, story: null };
 openFile(makeFile('Blank post', null, [{ ...DEFAULT_POST }]));
 Promise.all(['400', 'italic 400', '700', 'italic 700'].flatMap((v) => [FAMILY, PARA_FAMILY].map((f) => document.fonts.load(`${v} 40px ${f}`))).concat(TextQuoteCard.ready())).then(draw, draw);
 document.fonts.ready.then(draw);
@@ -1833,7 +1834,7 @@ async function openRecap(cat, slide, el) {
         if (img && s.layout) { const L = s.layout, focus = L.focus ? { x: L.focus[0], y: L.focus[1] } : auto.focus || DEFAULT_POST.focus, preset = PRESETS.find((q) => q.name === L.preset);
           auto = { ...(preset ? autoPost({ preset, focus }) : auto), focus, zoom: L.zoom || 100 };
           if (L.bg) auto.state = { ...auto.state, bg: L.bg }; } // bg: 'blur' shows the whole photo over a blurred copy, for subjects too wide to crop
-        posts.push({ ...DEFAULT_POST, kind: 'social', photo: img, title, para, slug: s.slug, ...auto,
+        posts.push({ ...DEFAULT_POST, kind: 'social', photo: img, photoSrc: st?.src || null, title, para, slug: s.slug, ...auto,
           state: { ...(auto.state || DEFAULT_POST.state), para: para ? 'on' : 'off' } });
       }
       f = makeFile(`2026 · ${cat.name}`, id, posts);

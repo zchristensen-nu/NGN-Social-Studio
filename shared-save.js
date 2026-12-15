@@ -52,7 +52,7 @@ self.Shared = (() => {
       return {
         // zoom and textW: a new board has 100 and no textW, a selected one "100" and null; pack them one way
         kind: b.kind, quote: b.quote, attr: b.attr, focus: b.focus, zoom: +b.zoom, title: b.title, para: b.para,
-        state: { ...b.state, textW: b.state?.textW ?? null }, g0: b.g0, g1: b.g1, gDark: b.gDark, slug: b.slug, story: b.story, photo: await photoRef(b.photo),
+        state: { ...b.state, textW: b.state?.textW ?? null }, g0: b.g0, g1: b.g1, gDark: b.gDark, slug: b.slug, story: b.story, photo: (await photoRef(b.photo)) ?? b.photoSrc ?? null,
         // picks: -1 marks a freed place
         picks: b.picks?.map((p) => f.boards.indexOf(p)),
         tileFocus: b.tileFocus && [...b.tileFocus].map(([k, v]) => [f.boards.indexOf(k), v]),
@@ -75,10 +75,13 @@ self.Shared = (() => {
     return walk(body);
   }
   async function unpack(row) {
-    const d = JSON.parse(row.data), photos = await Promise.all(d.boards.map((b) => media(b.photo).catch(() => null)));
+    const d = JSON.parse(row.data);
+    // A 2026 slide saved before its photo arrived has none; its story still says which photo it is.
+    const refs = d.boards.map((b) => b.photo || (b.slug && recap.stories.get(b.slug)?.src) || null);
+    const photos = await Promise.all(refs.map((ref) => media(ref).catch(() => null)));
     const posts = d.boards.map((b, i) => {
       const p = b.state?.preset;
-      return { ...DEFAULT_POST, ...b, picks: undefined, tileFocus: undefined, photo: photos[i],
+      return { ...DEFAULT_POST, ...b, picks: undefined, tileFocus: undefined, photo: photos[i], photoSrc: refs[i],
         title: clean(b.title), para: clean(b.para), quote: clean(b.quote), attr: clean(b.attr),
         state: { ...DEFAULT_POST.state, ...b.state, preset: p ? layoutFor(p.v, p.h, p.w) : PRESETS[0] } };
     });
